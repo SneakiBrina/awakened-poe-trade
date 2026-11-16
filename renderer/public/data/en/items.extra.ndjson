@@ -62,3 +62,189 @@
 {"name":"The Puzzle","refName":"The Puzzle","namespace":"DIVINATION_CARD","exchangeable":true,"icon":"https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvRGl2aW5hdGlvbi9JbnZlbnRvcnlJY29uIiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/f34bf8cbb5/InventoryIcon.png"}
 {"name":"The Sustenance","refName":"The Sustenance","namespace":"DIVINATION_CARD","exchangeable":true,"icon":"https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvRGl2aW5hdGlvbi9JbnZlbnRvcnlJY29uIiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/f34bf8cbb5/InventoryIcon.png"}
 {"name":"The Valley of Steel Boxes","refName":"The Valley of Steel Boxes","namespace":"DIVINATION_CARD","exchangeable":true,"icon":"https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvRGl2aW5hdGlvbi9JbnZlbnRvcnlJY29uIiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/f34bf8cbb5/InventoryIcon.png"}
+{"name":"Storming Eshgraft","refName":"Storming Eshgraft","namespace":"ITEM","craftable":{"category":"Graft"},"icon":""}
+{"name":"Replicating Eshgraft","refName":"Replicating Eshgraft","namespace":"ITEM","craftable":{"category":"Graft"},"icon":""}
+{"name":"Draining Eshgraft","refName":"Draining Eshgraft","namespace":"ITEM","craftable":{"category":"Graft"},"icon":""}
+{"name":"Jolting Eshgraft","refName":"Jolting Eshgraft","namespace":"ITEM","craftable":{"category":"Graft"},"icon":""}
+{"name":"Squalling Tulgraft","refName":"Squalling Tulgraft","namespace":"ITEM","craftable":{"category":"Graft"},"icon":""}
+{"name":"Freezing Tulgraft","refName":"Freezing Tulgraft","namespace":"ITEM","craftable":{"category":"Graft"},"icon":""}
+{"name":"Summoning Tulgraft","refName":"Summoning Tulgraft","namespace":"ITEM","craftable":{"category":"Graft"},"icon":""}
+{"name":"Aegis Tulgraft","refName":"Aegis Tulgraft","namespace":"ITEM","craftable":{"category":"Graft"},"icon":""}
+{"name":"Fleshgraft","refName":"Fleshgraft","namespace":"ITEM","craftable":{"category":"Graft"},"icon":""}
+{"name":"Battering Uulgraft","refName":"Battering Uulgraft","namespace":"ITEM","craftable":{"category":"Graft"},"icon":""}
+{"name":"Spiking Uulgraft","refName":"Spiking Uulgraft","namespace":"ITEM","craftable":{"category":"Graft"},"icon":""}
+{"name":"Impaling Uulgraft","refName":"Impaling Uulgraft","namespace":"ITEM","craftable":{"category":"Graft"},"icon":""}
+{"name":"Hardening Uulgraft","refName":"Hardening Uulgraft","namespace":"ITEM","craftable":{"category":"Graft"},"icon":""}
+{"name":"Molten Xophgraft","refName":"Molten Xophgraft","namespace":"ITEM","craftable":{"category":"Graft"},"icon":""}
+{"name":"Erupting Xophgraft","refName":"Erupting Xophgraft","namespace":"ITEM","craftable":{"category":"Graft"},"icon":""}
+{"name":"Flamecaller Xophgraft","refName":"Flamecaller Xophgraft","namespace":"ITEM","craftable":{"category":"Graft"},"icon":""}
+{"name":"Stoking Xophgraft","refName":"Stoking Xophgraft","namespace":"ITEM","craftable":{"category":"Graft"},"icon":""}
+{"name":"Growing Wombgift","refName":"Growing Wombgift","namespace":"ITEM","icon":""}
+{"name":"Enshrouded Body Armour","refName":"Enshrouded Body Armour","namespace":"ITEM","icon":""}
+{"name":"Enshrouded Boots","refName":"Enshrouded Boots","namespace":"ITEM","icon":""}
+{"name":"Enshrouded Gloves","refName":"Enshrouded Gloves","namespace":"ITEM","icon":""}
+{"name":"Enshrouded Helmet","refName":"Enshrouded Helmet","namespace":"ITEM","icon":""}
+{"name":"Enshrouded Shield","refName":"Enshrouded Shield","namespace":"ITEM","icon":""}
+{"name":"Flaming Goat Hoof","refName":"Flaming Goat Hoof","namespace":"ITEM","icon":""}
+{"name":"Primate Foot","refName":"Primate Foot","namespace":"ITEM","icon":""}
+{"name":"Al-Hezmin's Head","refName":"Al-Hezmin's Head","namespace":"ITEM","icon":""}
+{"name":"Bandit Witch's Head","refName":"Bandit Witch's Head","namespace":"ITEM","icon":""}
+{"name":"Galvanic Tentacle","refName":"Galvanic Tentacle","namespace":"ITEM","icon":""}
+{"name":"Bear Head","refName":"Bear Head","namespace":"ITEM","icon":""}
+{"name":"Boar Head","refName":"Boar Head","namespace":"ITEM","icon":""}
+{"name":"Stag Head","refName":"Stag Head","namespace":"ITEM","icon":""}
+{"name":"Spider Queen's Head","refName":"Spider Queen's Head","namespace":"ITEM","icon":""}
+{"name":"Templar Skull","refName":"Templar Skull","namespace":"ITEM","icon":""}
+{"name":"Bloodied Arm","refName":"Bloodied Arm","namespace":"ITEM","icon":""}
+{"name":"Prosthetic Leg","refName":"Prosthetic Leg","namespace":"ITEM","icon":""}
+{"name":"Champion's Banner","refName":"Champion's Banner","namespace":"ITEM","icon":""}
+{"name":"Baran's Head","refName":"Baran's Head","namespace":"ITEM","icon":""}
+{"name":"Gladiator's Heart","refName":"Gladiator's Heart","namespace":"ITEM","icon":""}
+{"name":"Chimeral Eye","refName":"Chimeral Eye","namespace":"ITEM","icon":""}
+{"name":"Arachnid Fangs","refName":"Arachnid Fangs","namespace":"ITEM","icon":""}
+{"name":"Osseous Scythe","refName":"Osseous Scythe","namespace":"ITEM","icon":""}
+{"name":"Chitinous Leg","refName":"Chitinous Leg","namespace":"ITEM","icon":""}
+{"name":"Necromancer's Mask","refName":"Necromancer's Mask","namespace":"ITEM","icon":""}
+{"name":"Bonestalker's Ribcage","refName":"Bonestalker's Ribcage","namespace":"ITEM","icon":""}
+{"name":"Lithic Haunches","refName":"Lithic Haunches","namespace":"ITEM","icon":""}
+{"name":"Hollowed Skull","refName":"Hollowed Skull","namespace":"ITEM","icon":""}
+{"name":"Pit Fighter's Helm","refName":"Pit Fighter's Helm","namespace":"ITEM","icon":""}
+{"name":"Sea Witch's Tentacle","refName":"Sea Witch's Tentacle","namespace":"ITEM","icon":""}
+{"name":"Warden's Arm","refName":"Warden's Arm","namespace":"ITEM","icon":""}
+{"name":"Calcified Leg","refName":"Calcified Leg","namespace":"ITEM","icon":""}
+{"name":"Cutthroat's Head","refName":"Cutthroat's Head","namespace":"ITEM","icon":""}
+{"name":"Aristocrat's Torso","refName":"Aristocrat's Torso","namespace":"ITEM","icon":""}
+{"name":"Soldier's Head","refName":"Soldier's Head","namespace":"ITEM","icon":""}
+{"name":"Heretical Tome","refName":"Heretical Tome","namespace":"ITEM","icon":""}
+{"name":"Skeletal Warrior's Leg","refName":"Skeletal Warrior's Leg","namespace":"ITEM","icon":""}
+{"name":"Gelid Fangs","refName":"Gelid Fangs","namespace":"ITEM","icon":""}
+{"name":"Chimera's Head","refName":"Chimera's Head","namespace":"ITEM","icon":""}
+{"name":"Coagulated Essence","refName":"Coagulated Essence","namespace":"ITEM","icon":""}
+{"name":"Constrictor's Head","refName":"Constrictor's Head","namespace":"ITEM","icon":""}
+{"name":"Coven Queen's Crown","refName":"Coven Queen's Crown","namespace":"ITEM","icon":""}
+{"name":"Swordmaster's Blade","refName":"Swordmaster's Blade","namespace":"ITEM","icon":""}
+{"name":"Hag's Head","refName":"Hag's Head","namespace":"ITEM","icon":""}
+{"name":"Inquisitor's Head","refName":"Inquisitor's Head","namespace":"ITEM","icon":""}
+{"name":"Witch's Head","refName":"Witch's Head","namespace":"ITEM","icon":""}
+{"name":"Scout's Bow","refName":"Scout's Bow","namespace":"ITEM","icon":""}
+{"name":"Hag's Stomach","refName":"Hag's Stomach","namespace":"ITEM","icon":""}
+{"name":"Despot's Fist","refName":"Despot's Fist","namespace":"ITEM","icon":""}
+{"name":"Flayed Arm","refName":"Flayed Arm","namespace":"ITEM","icon":""}
+{"name":"Drox's Head","refName":"Drox's Head","namespace":"ITEM","icon":""}
+{"name":"Crustacean's Claw","refName":"Crustacean's Claw","namespace":"ITEM","icon":""}
+{"name":"Eater of Worlds' Head","refName":"Eater of Worlds' Head","namespace":"ITEM","icon":""}
+{"name":"Scarecrow's Pitchfork","refName":"Scarecrow's Pitchfork","namespace":"ITEM","icon":""}
+{"name":"Elder's Head","refName":"Elder's Head","namespace":"ITEM","icon":""}
+{"name":"Enslaver's Head","refName":"Enslaver's Head","namespace":"ITEM","icon":""}
+{"name":"Eradicator's Head","refName":"Eradicator's Head","namespace":"ITEM","icon":""}
+{"name":"Mariner's Tricorne","refName":"Mariner's Tricorne","namespace":"ITEM","icon":""}
+{"name":"Severed Stinger","refName":"Severed Stinger","namespace":"ITEM","icon":""}
+{"name":"Scorched Arm","refName":"Scorched Arm","namespace":"ITEM","icon":""}
+{"name":"Skeleton Wheel","refName":"Skeleton Wheel","namespace":"ITEM","icon":""}
+{"name":"Severed Scythe-hand","refName":"Severed Scythe-hand","namespace":"ITEM","icon":""}
+{"name":"Desert Queen's Crown","refName":"Desert Queen's Crown","namespace":"ITEM","icon":""}
+{"name":"Gemling Torso","refName":"Gemling Torso","namespace":"ITEM","icon":""}
+{"name":"Voltaic Skull","refName":"Voltaic Skull","namespace":"ITEM","icon":""}
+{"name":"General's Head","refName":"General's Head","namespace":"ITEM","icon":""}
+{"name":"Golemic Stone","refName":"Golemic Stone","namespace":"ITEM","icon":""}
+{"name":"Scholar's Leg","refName":"Scholar's Leg","namespace":"ITEM","icon":""}
+{"name":"Voltaic Apparatus","refName":"Voltaic Apparatus","namespace":"ITEM","icon":""}
+{"name":"Gargantuan Claws","refName":"Gargantuan Claws","namespace":"ITEM","icon":""}
+{"name":"Ornate Torso","refName":"Ornate Torso","namespace":"ITEM","icon":""}
+{"name":"Blackened Lungs","refName":"Blackened Lungs","namespace":"ITEM","icon":""}
+{"name":"Captain's Leg","refName":"Captain's Leg","namespace":"ITEM","icon":""}
+{"name":"Pocked Arm","refName":"Pocked Arm","namespace":"ITEM","icon":""}
+{"name":"Lunar Bow","refName":"Lunar Bow","namespace":"ITEM","icon":""}
+{"name":"Resplendent Sceptre","refName":"Resplendent Sceptre","namespace":"ITEM","icon":""}
+{"name":"Molten Core","refName":"Molten Core","namespace":"ITEM","icon":""}
+{"name":"Armoured Leg","refName":"Armoured Leg","namespace":"ITEM","icon":""}
+{"name":"Infested Torso","refName":"Infested Torso","namespace":"ITEM","icon":""}
+{"name":"Vulture's Gut","refName":"Vulture's Gut","namespace":"ITEM","icon":""}
+{"name":"Hydra's Head","refName":"Hydra's Head","namespace":"ITEM","icon":""}
+{"name":"Incarnation of Dread's Head","refName":"Incarnation of Dread's Head","namespace":"ITEM","icon":""}
+{"name":"Incarnation of Fear's Head","refName":"Incarnation of Fear's Head","namespace":"ITEM","icon":""}
+{"name":"Incarnation of Neglect's Cube","refName":"Incarnation of Neglect's Cube","namespace":"ITEM","icon":""}
+{"name":"Skeletal Archer's Arm","refName":"Skeletal Archer's Arm","namespace":"ITEM","icon":""}
+{"name":"Justicar's Helm","refName":"Justicar's Helm","namespace":"ITEM","icon":""}
+{"name":"Blazing Skull","refName":"Blazing Skull","namespace":"ITEM","icon":""}
+{"name":"Ravenous Skull","refName":"Ravenous Skull","namespace":"ITEM","icon":""}
+{"name":"Brute's Arm","refName":"Brute's Arm","namespace":"ITEM","icon":""}
+{"name":"Bandit Rogue's Head","refName":"Bandit Rogue's Head","namespace":"ITEM","icon":""}
+{"name":"Totemic Visage","refName":"Totemic Visage","namespace":"ITEM","icon":""}
+{"name":"Broken Bust","refName":"Broken Bust","namespace":"ITEM","icon":""}
+{"name":"Crescent Blade","refName":"Crescent Blade","namespace":"ITEM","icon":""}
+{"name":"Corrupted Carapace","refName":"Corrupted Carapace","namespace":"ITEM","icon":""}
+{"name":"Inquisitor's Claw","refName":"Inquisitor's Claw","namespace":"ITEM","icon":""}
+{"name":"Defaced Bust","refName":"Defaced Bust","namespace":"ITEM","icon":""}
+{"name":"Flaming Furnace","refName":"Flaming Furnace","namespace":"ITEM","icon":""}
+{"name":"Maven's Orrery","refName":"Maven's Orrery","namespace":"ITEM","icon":""}
+{"name":"Siren's Tentacle","refName":"Siren's Tentacle","namespace":"ITEM","icon":""}
+{"name":"Desert Sword","refName":"Desert Sword","namespace":"ITEM","icon":""}
+{"name":"Minotaur's Head","refName":"Minotaur's Head","namespace":"ITEM","icon":""}
+{"name":"Chaos Golem's Core","refName":"Chaos Golem's Core","namespace":"ITEM","icon":""}
+{"name":"Blackguard's Leg","refName":"Blackguard's Leg","namespace":"ITEM","icon":""}
+{"name":"Nightmarish Wings of Catarina","refName":"Nightmarish Wings of Catarina","namespace":"ITEM","icon":""}
+{"name":"Nightmarish Book of Depravity","refName":"Nightmarish Book of Depravity","namespace":"ITEM","icon":""}
+{"name":"Nightmarish Wings of Lycia","refName":"Nightmarish Wings of Lycia","namespace":"ITEM","icon":""}
+{"name":"Nightmarish Head of Uhtred","refName":"Nightmarish Head of Uhtred","namespace":"ITEM","icon":""}
+{"name":"Nightmarish Core of the Unbreakable","refName":"Nightmarish Core of the Unbreakable","namespace":"ITEM","icon":""}
+{"name":"Bandit Warrior's Head","refName":"Bandit Warrior's Head","namespace":"ITEM","icon":""}
+{"name":"Ghostly Claw","refName":"Ghostly Claw","namespace":"ITEM","icon":""}
+{"name":"Severed Rhoa Head","refName":"Severed Rhoa Head","namespace":"ITEM","icon":""}
+{"name":"Overseer's Whip","refName":"Overseer's Whip","namespace":"ITEM","icon":""}
+{"name":"Spined Claws","refName":"Spined Claws","namespace":"ITEM","icon":""}
+{"name":"Phoenix's Head","refName":"Phoenix's Head","namespace":"ITEM","icon":""}
+{"name":"Thaumaturge's Head","refName":"Thaumaturge's Head","namespace":"ITEM","icon":""}
+{"name":"Engorged Eye","refName":"Engorged Eye","namespace":"ITEM","icon":""}
+{"name":"Pocked Leg","refName":"Pocked Leg","namespace":"ITEM","icon":""}
+{"name":"Infected Leg","refName":"Infected Leg","namespace":"ITEM","icon":""}
+{"name":"Diseased Wing","refName":"Diseased Wing","namespace":"ITEM","icon":""}
+{"name":"Adherent's Crown","refName":"Adherent's Crown","namespace":"ITEM","icon":""}
+{"name":"Purifier's Head","refName":"Purifier's Head","namespace":"ITEM","icon":""}
+{"name":"Ursine Flesh","refName":"Ursine Flesh","namespace":"ITEM","icon":""}
+{"name":"Conjoined Hound Head","refName":"Conjoined Hound Head","namespace":"ITEM","icon":""}
+{"name":"Charred Leg","refName":"Charred Leg","namespace":"ITEM","icon":""}
+{"name":"Noble's Head","refName":"Noble's Head","namespace":"ITEM","icon":""}
+{"name":"Arachnid Egg Sac","refName":"Arachnid Egg Sac","namespace":"ITEM","icon":""}
+{"name":"Searing Exarch's Descry","refName":"Searing Exarch's Descry","namespace":"ITEM","icon":""}
+{"name":"Cobra Tail","refName":"Cobra Tail","namespace":"ITEM","icon":""}
+{"name":"Scorpion Stinger","refName":"Scorpion Stinger","namespace":"ITEM","icon":""}
+{"name":"Shaper's Head","refName":"Shaper's Head","namespace":"ITEM","icon":""}
+{"name":"Flayed Visage","refName":"Flayed Visage","namespace":"ITEM","icon":""}
+{"name":"Lion's Claws","refName":"Lion's Claws","namespace":"ITEM","icon":""}
+{"name":"Bat's Wings","refName":"Bat's Wings","namespace":"ITEM","icon":""}
+{"name":"Sirus' Head","refName":"Sirus' Head","namespace":"ITEM","icon":""}
+{"name":"Skeletal Tail","refName":"Skeletal Tail","namespace":"ITEM","icon":""}
+{"name":"Osseous Talon","refName":"Osseous Talon","namespace":"ITEM","icon":""}
+{"name":"Solar Shield","refName":"Solar Shield","namespace":"ITEM","icon":""}
+{"name":"Elemental Essence","refName":"Elemental Essence","namespace":"ITEM","icon":""}
+{"name":"Sun-bleached Breastplate","refName":"Sun-bleached Breastplate","namespace":"ITEM","icon":""}
+{"name":"Poacher's Leg","refName":"Poacher's Leg","namespace":"ITEM","icon":""}
+{"name":"Flesh-fused Lantern","refName":"Flesh-fused Lantern","namespace":"ITEM","icon":""}
+{"name":"Spectral Hood","refName":"Spectral Hood","namespace":"ITEM","icon":""}
+{"name":"Statue Leg","refName":"Statue Leg","namespace":"ITEM","icon":""}
+{"name":"Flaming Ribbon","refName":"Flaming Ribbon","namespace":"ITEM","icon":""}
+{"name":"Voidbearer's Leg","refName":"Voidbearer's Leg","namespace":"ITEM","icon":""}
+{"name":"Vendigo Claws","refName":"Vendigo Claws","namespace":"ITEM","icon":""}
+{"name":"Spiked Carapace","refName":"Spiked Carapace","namespace":"ITEM","icon":""}
+{"name":"Golden Ankh","refName":"Golden Ankh","namespace":"ITEM","icon":""}
+{"name":"Carved Haunches","refName":"Carved Haunches","namespace":"ITEM","icon":""}
+{"name":"Dessicated Head","refName":"Dessicated Head","namespace":"ITEM","icon":""}
+{"name":"Scholar's Arm","refName":"Scholar's Arm","namespace":"ITEM","icon":""}
+{"name":"King Crab's Claw","refName":"King Crab's Claw","namespace":"ITEM","icon":""}
+{"name":"Ancestor's Club","refName":"Ancestor's Club","namespace":"ITEM","icon":""}
+{"name":"Devourer's Antenna","refName":"Devourer's Antenna","namespace":"ITEM","icon":""}
+{"name":"Skeletal Beast Leg","refName":"Skeletal Beast Leg","namespace":"ITEM","icon":""}
+{"name":"Distended Stomach","refName":"Distended Stomach","namespace":"ITEM","icon":""}
+{"name":"Goatman's Horn","refName":"Goatman's Horn","namespace":"ITEM","icon":""}
+{"name":"Vaal Appendage","refName":"Vaal Appendage","namespace":"ITEM","icon":""}
+{"name":"Artificial Appendage","refName":"Artificial Appendage","namespace":"ITEM","icon":""}
+{"name":"Construct's Head","refName":"Construct's Head","namespace":"ITEM","icon":""}
+{"name":"Venarius' Scripture","refName":"Venarius' Scripture","namespace":"ITEM","icon":""}
+{"name":"Veritania's Head","refName":"Veritania's Head","namespace":"ITEM","icon":""}
+{"name":"Smouldering Leg","refName":"Smouldering Leg","namespace":"ITEM","icon":""}
+{"name":"Templar Banner","refName":"Templar Banner","namespace":"ITEM","icon":""}
+{"name":"Wraith Claws","refName":"Wraith Claws","namespace":"ITEM","icon":""}
+{"name":"Smuggler's Hand","refName":"Smuggler's Hand","namespace":"ITEM","icon":""}
+{"name":"Arachnid Leg","refName":"Arachnid Leg","namespace":"ITEM","icon":""}
+{"name":"Terrifying Maw","refName":"Terrifying Maw","namespace":"ITEM","icon":""}
