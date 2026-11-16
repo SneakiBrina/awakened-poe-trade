@@ -7,6 +7,25 @@ import { fileURLToPath } from 'url'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
+/**
+ * Fork-maintained additions live in `<kind>.extra.ndjson` next to upstream's
+ * `<kind>.ndjson`. Both are joined into one text (extra first) so index offsets
+ * point into the joined text; renderer/src/assets/data/index.ts joins the files
+ * exactly the same way at runtime. Entries in the extra file override upstream
+ * entries with the same item (namespace + refName) or stat (ref / matcher text).
+ * @param {string} lang
+ * @param {'items' | 'stats'} kind
+ */
+function readJoinedNdjson (lang, kind) {
+  const dir = path.join(__dirname, '../../public/data', lang)
+  const base = fs.readFileSync(path.join(dir, `${kind}.ndjson`), { encoding: 'utf-8' })
+  const extraPath = path.join(dir, `${kind}.extra.ndjson`)
+  let extra = fs.existsSync(extraPath) ? fs.readFileSync(extraPath, { encoding: 'utf-8' }) : ''
+  extra = extra.replace(/\r\n/g, '\n').split('\n').filter(line => line.trim()).join('\n')
+  if (extra) extra += '\n'
+  return { text: extra + base, extraLength: extra.length }
+}
+
 export function makeIndexFiles () {
   const LANGUAGES = ['en', 'ru', 'cmn-Hant', 'ko']
 
@@ -19,21 +38,27 @@ export function makeIndexFiles () {
     }
 
     {
-      const ndjson = fs.readFileSync(path.join(__dirname, `../../public/data/${lang}/stats.ndjson`), { encoding: 'utf-8' })
+      const { text: ndjson, extraLength } = readJoinedNdjson(lang, 'stats')
+      // refs / matcher texts defined by the extra file; upstream copies are not indexed
+      const extraRefs = new Set()
+      const extraMatchers = new Set()
       let start = 0
       while (start !== ndjson.length) {
         const end = ndjson.indexOf('\n', start)
+        const isExtra = start < extraLength
         /** @type {import('./data/interfaces').StatOrGroup} */
         const statOrGroup = JSON.parse(ndjson.slice(start, end))
         const stats = ('stats' in statOrGroup) ? statOrGroup.stats : [statOrGroup]
         for (const stat of stats) {
-          lineStarts.statsByRef.push({ start, hash: Number(fnv1a(stat.ref, { size: 32 })) })
+          if (isExtra) extraRefs.add(stat.ref)
+          if (isExtra || !extraRefs.has(stat.ref)) {
+            lineStarts.statsByRef.push({ start, hash: Number(fnv1a(stat.ref, { size: 32 })) })
+          }
           for (const matcher of stat.matchers) {
-            if (matcher.advanced) {
-              lineStarts.matchers.push({ start, hash: Number(fnv1a(matcher.advanced, { size: 32 })) })
-            } else {
-              lineStarts.matchers.push({ start, hash: Number(fnv1a(matcher.string, { size: 32 })) })
-            }
+            const matchStr = matcher.advanced || matcher.string
+            if (isExtra) extraMatchers.add(matchStr)
+            else if (extraMatchers.has(matchStr)) continue
+            lineStarts.matchers.push({ start, hash: Number(fnv1a(matchStr, { size: 32 })) })
           }
         }
         start = (end + 1)
@@ -71,7 +96,9 @@ export function makeIndexFiles () {
     /** @type{Array<{ hashName: number, hashRefName: number, start: number }>} */
     let lineStarts
     {
-      const ndjson = fs.readFileSync(path.join(__dirname, `../../public/data/${lang}/items.ndjson`), { encoding: 'utf-8' })
+      // extra file comes first, and only the first line per item is indexed,
+      // so extra entries override upstream ones with the same namespace + refName
+      const { text: ndjson } = readJoinedNdjson(lang, 'items')
       let start = 0
       /** @type{Map<string, typeof lineStarts[number]>} */
       const startsByName = new Map()

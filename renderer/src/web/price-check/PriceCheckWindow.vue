@@ -83,6 +83,7 @@ import RelatedItems from './related-items/RelatedItems.vue'
 import RateLimiterState from './trade/RateLimiterState.vue'
 import UnidentifiedResolver from './unidentified-resolver/UnidentifiedResolver.vue'
 import CheckPositionCircle from './CheckPositionCircle.vue'
+import { logUnrecognizedItem, logUnrecognizedMods } from './unrecognized-log'
 import AppTitleBar from '@/web/ui/AppTitlebar.vue'
 import ItemQuickPrice from '@/web/ui/ItemQuickPrice.vue'
 import { PriceCheckWidget, WidgetManager, WidgetSpec } from '../overlay/interfaces'
@@ -195,6 +196,9 @@ export default defineComponent({
 
       if (item.value.isOk()) {
         queuePricesFetch()
+        if (item.value.value.unknownModifiers.length) logUnrecognizedMods(item.value.value)
+      } else {
+        logUnrecognizedItem(item.value.error.name, e.clipboard)
       }
     })
 

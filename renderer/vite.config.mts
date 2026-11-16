@@ -30,7 +30,7 @@ export default defineConfig({
   },
   server: {
     proxy: {
-      '^/(config|uploads|proxy|ai-log)': { target: 'http://127.0.0.1:8584' },
+      '^/(config|uploads|proxy|fork-log)': { target: 'http://127.0.0.1:8584' },
       '/events': { ws: true, target: 'http://127.0.0.1:8584' }
     }
   }

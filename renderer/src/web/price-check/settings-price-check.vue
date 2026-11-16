@@ -76,6 +76,10 @@
         </div>
       </div>
     </div>
+    <div class="mb-4 flex items-center gap-x-2">
+      <ui-checkbox v-model="logUnrecognized">Record unrecognized items and mods (unrecognized.json)</ui-checkbox>
+      <button class="btn" @click="openAiLogFolder">Open data folder</button>
+    </div>
     <ui-checkbox class="mb-4"
       v-model="showCursor">{{ t(':cursor_pos') }}</ui-checkbox>
     <div class="border-2 rounded border-gray-700 mb-4">
@@ -167,6 +171,10 @@ export default defineComponent({
         set: (value) => { configWidget.value.aiDebugLog = value }
       }),
       openAiLogFolder,
+      logUnrecognized: computed<boolean>({
+        get: () => configWidget.value.logUnrecognized ?? true,
+        set: (value) => { configWidget.value.logUnrecognized = value }
+      }),
       aiProviders: AI_PROVIDERS,
       aiProvider,
       aiProviderId: computed<string>({

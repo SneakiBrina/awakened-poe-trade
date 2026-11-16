@@ -59,6 +59,8 @@ export interface PriceCheckWidget extends Widget {
   aiModels?: Record<string, string>
   /** Write requests and player actions to apt-data/ai-filter-picks.jsonl. Default on. */
   aiDebugLog?: boolean
+  /** Record unknown items and mod lines in apt-data/unrecognized.json. Default on. */
+  logUnrecognized?: boolean
 }
 
 export interface StopwatchWidget extends Widget {

@@ -39,7 +39,7 @@ function dataBinarySearch (data: Uint32Array, value: number, rowOffset: number, 
 
 function ndjsonFindLines<T> (ndjson: string) {
   // it's preferable that passed `searchString` has good entropy
-  return function * (searchString: string, andIncludes: string[] = []): Generator<T> {
+  return function * (searchString: string, andIncludes: string[] = []): Generator<{ value: T, start: number }> {
     let start = 0
     while (start !== ndjson.length) {
       const matchPos = ndjson.indexOf(searchString, start)
@@ -49,11 +49,28 @@ function ndjsonFindLines<T> (ndjson: string) {
       const end = ndjson.indexOf('\n', matchPos)
       const jsonLine = ndjson.slice(start, end)
       if (andIncludes.every(str => jsonLine.includes(str))) {
-        yield JSON.parse(jsonLine) as T
+        yield { value: JSON.parse(jsonLine) as T, start }
       }
       start = end + 1
     }
   }
+}
+
+/**
+ * Loads `<kind>.extra.ndjson` (fork additions) + `<kind>.ndjson` (upstream) as one
+ * text, extra first. Must match `readJoinedNdjson` in ../make-index-files.mjs,
+ * because the index files store offsets into this joined text.
+ */
+async function fetchJoinedNdjson (language: string, kind: 'items' | 'stats') {
+  const base = await (await fetch(`${import.meta.env.BASE_URL}data/${language}/${kind}.ndjson`)).text()
+  let extra = ''
+  const res = await fetch(`${import.meta.env.BASE_URL}data/${language}/${kind}.extra.ndjson`)
+  // (a dev server may answer a missing file with index.html)
+  if (res.ok && !(res.headers.get('content-type') ?? '').includes('text/html')) {
+    extra = (await res.text()).replace(/\r\n/g, '\n').split('\n').filter(line => line.trim()).join('\n')
+    if (extra) extra += '\n'
+  }
+  return { ndjson: extra + base, extraLength: extra.length }
 }
 
 function itemNamesFromLines (items: Generator<BaseType>) {
@@ -75,7 +92,7 @@ function itemNamesFromLines (items: Generator<BaseType>) {
 }
 
 async function loadItems (language: string) {
-  const ndjson = await (await fetch(`${import.meta.env.BASE_URL}data/${language}/items.ndjson`)).text()
+  const { ndjson, extraLength } = await fetchJoinedNdjson(language, 'items')
   const INDEX_WIDTH = 2
   const indexNames = new Uint32Array(await (await fetch(`${import.meta.env.BASE_URL}data/${language}/items-name.index.bin`)).arrayBuffer())
   const indexRefNames = new Uint32Array(await (await fetch(`${import.meta.env.BASE_URL}data/${language}/items-ref.index.bin`)).arrayBuffer())
@@ -101,13 +118,27 @@ async function loadItems (language: string) {
 
   ITEM_BY_TRANSLATED = commonFind(indexNames, 'name')
   ITEM_BY_REF = commonFind(indexRefNames, 'refName')
-  ITEMS_ITERATOR = ndjsonFindLines<BaseType>(ndjson)
+
+  // upstream items that the extra file overrides are skipped in full-text scans
+  const extraItems = new Set<string>()
+  for (const line of ndjson.slice(0, extraLength).split('\n')) {
+    if (!line) continue
+    const item = JSON.parse(line) as BaseType
+    extraItems.add(`${item.namespace}::${item.refName}`)
+  }
+  const _ITEMS_ITERATOR = ndjsonFindLines<BaseType>(ndjson)
+  ITEMS_ITERATOR = function * (includes, andIncludes) {
+    for (const { value, start } of _ITEMS_ITERATOR(includes, andIncludes)) {
+      if (start >= extraLength && extraItems.has(`${value.namespace}::${value.refName}`)) continue
+      yield value
+    }
+  }
   ALTQ_GEM_NAMES = itemNamesFromLines(ITEMS_ITERATOR('altQuality":["Anomalous'))
   REPLICA_UNIQUE_NAMES = itemNamesFromLines(ITEMS_ITERATOR('refName":"Replica'))
 }
 
 async function loadStats (language: string) {
-  const ndjson = await (await fetch(`${import.meta.env.BASE_URL}data/${language}/stats.ndjson`)).text()
+  const { ndjson, extraLength } = await fetchJoinedNdjson(language, 'stats')
   const INDEX_WIDTH = 2
   const indexRef = new Uint32Array(await (await fetch(`${import.meta.env.BASE_URL}data/${language}/stats-ref.index.bin`)).arrayBuffer())
   const indexMatcher = new Uint32Array(await (await fetch(`${import.meta.env.BASE_URL}data/${language}/stats-matcher.index.bin`)).arrayBuffer())
@@ -154,16 +185,23 @@ async function loadStats (language: string) {
     return { stat, matcher }
   }
 
+  // upstream stats that the extra file overrides (same ref) are skipped in full-text scans
+  const extraRefs = new Set<string>()
+  for (const line of ndjson.slice(0, extraLength).split('\n')) {
+    if (!line) continue
+    const statOrGroup = JSON.parse(line) as StatOrGroup
+    for (const stat of ('stats' in statOrGroup) ? statOrGroup.stats : [statOrGroup]) {
+      extraRefs.add(stat.ref)
+    }
+  }
   const _STATS_ITERATOR = ndjsonFindLines<StatOrGroup>(ndjson)
 
   STATS_ITERATOR = function * (includes, andIncludes) {
-    for (const statOrGroup of _STATS_ITERATOR(includes, andIncludes)) {
-      if ('stats' in statOrGroup) {
-        for (const stat of statOrGroup.stats) {
-          yield stat
-        }
-      } else {
-        yield statOrGroup
+    for (const { value: statOrGroup, start } of _STATS_ITERATOR(includes, andIncludes)) {
+      const isUpstream = start >= extraLength
+      for (const stat of ('stats' in statOrGroup) ? statOrGroup.stats : [statOrGroup]) {
+        if (isUpstream && extraRefs.has(stat.ref)) continue
+        yield stat
       }
     }
   }
