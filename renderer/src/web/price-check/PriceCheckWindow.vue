@@ -115,6 +115,7 @@ export default defineComponent({
         searchStatRange: 10,
         showCursor: true,
         requestPricePrediction: false,
+        aiFilterPicks: false,
         merchantOnly: true,
         defaultCurrency: null
       }

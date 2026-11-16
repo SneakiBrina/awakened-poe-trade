@@ -114,7 +114,16 @@ const API_FETCH_LIMIT = 100
 const MIN_NOT_GROUPED = 7
 const MIN_GROUPED = 10
 
-function useTradeApi () {
+/** Summary of a finished search, emitted as `results` (used by the AI debug log). */
+export interface TradeResultsSummary {
+  searchId: string | null
+  total: number
+  inexact: boolean
+  listings: Array<{ price: string, listedTimes: number, listed: string, status: string }>
+  error?: string
+}
+
+function useTradeApi (onDone: (summary: TradeResultsSummary) => void) {
   let searchId = 0
   let collapseMerchant = false
   const error = shallowRef<string | null>(null)
@@ -201,9 +210,23 @@ function useTradeApi () {
           return fetchMore()
         }
       }
-      return fetchMore()
+      await fetchMore()
+      if (_searchId === searchId) {
+        onDone({
+          searchId: _searchResult.id,
+          total: _searchResult.total,
+          inexact: Boolean(_searchResult.inexact),
+          listings: groupedResults.value.slice(0, 10).map(r => ({
+            price: `${r.priceAmount} ${r.priceCurrency}`,
+            listedTimes: r.listedTimes,
+            listed: r.relativeDate,
+            status: r.accountStatus
+          }))
+        })
+      }
     } catch (err) {
       error.value = (err as Error).message
+      onDone({ searchId: null, total: 0, inexact: false, listings: [], error: error.value })
     }
   }
 
@@ -212,7 +235,7 @@ function useTradeApi () {
 
 export default defineComponent({
   components: { OnlineFilter, TradeLinks, UiErrorBox },
-  emits: ['reset'],
+  emits: ['reset', 'results'],
   props: {
     filters: {
       type: Object as PropType<ItemFilters>,
@@ -234,7 +257,7 @@ export default defineComponent({
       slowdown.reset(item)
     }, { immediate: true })
 
-    const { error, searchResult, groupedResults, search } = useTradeApi()
+    const { error, searchResult, groupedResults, search } = useTradeApi(summary => ctx.emit('results', summary))
 
     const showBrowser = inject<(url: string) => void>('builtin-browser')!
 

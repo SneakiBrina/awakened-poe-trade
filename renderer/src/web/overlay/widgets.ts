@@ -52,6 +52,13 @@ export interface PriceCheckWidget extends Widget {
   showCursor: boolean
   requestPricePrediction: boolean
   builtinBrowser: boolean
+  // AI filter picks (fork). Optional so existing configs need no migration.
+  aiFilterPicks?: boolean
+  aiProvider?: string
+  /** Model ID per provider ID; a missing entry means the provider's default. */
+  aiModels?: Record<string, string>
+  /** Write requests and player actions to apt-data/ai-filter-picks.jsonl. Default on. */
+  aiDebugLog?: boolean
 }
 
 export interface StopwatchWidget extends Widget {

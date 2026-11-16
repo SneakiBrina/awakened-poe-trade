@@ -8,6 +8,13 @@
     <price-trend v-else
       :item="item"
       :filters="itemFilters" />
+    <ai-filter-picks v-if="aiStats"
+      ref="aiPicks"
+      v-show="pseudoPresetActive"
+      :item="item"
+      :stats="aiStats"
+      :provider="aiProvider"
+      :model="aiModel" />
     <filters-block
       ref="filtersComponent"
       :filters="itemFilters"
@@ -22,7 +29,8 @@
       :filters="itemFilters"
       :stats="itemStats"
       :item="item"
-      @reset="resetTradeResults" />
+      @reset="resetTradeResults"
+      @results="onTradeResults" />
     <trade-bulk
       v-if="tradeAPI === 'bulk' && doSearch"
       ref="tradeService"
@@ -56,7 +64,7 @@
 import { defineComponent, PropType, watch, ref, nextTick, computed, ComponentPublicInstance } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ItemRarity, ItemCategory, ParsedItem } from '@/parser'
-import TradeListing from './trade/TradeListing.vue'
+import TradeListing, { type TradeResultsSummary } from './trade/TradeListing.vue'
 import TradeBulk from './trade/TradeBulk.vue'
 import TradeLinks from './trade/TradeLinks.vue'
 import { apiToSatisfySearch, getTradeEndpoint } from './trade/common'
@@ -64,6 +72,8 @@ import PriceTrend from './trends/PriceTrend.vue'
 import FiltersBlock from './filters/FiltersBlock.vue'
 import { createPresets } from './filters/create-presets'
 import PricePrediction from './price-prediction/PricePrediction.vue'
+import AiFilterPicks from './ai/AiFilterPicks.vue'
+import { getProvider, resolveModel } from './ai/providers'
 import StackValue from './expected-value/StackValue.vue'
 import DustValue from './expected-value/DustValue.vue'
 import FilterName from './filters/FilterName.vue'
@@ -79,6 +89,7 @@ export default defineComponent({
   name: 'CheckedItem',
   components: {
     PricePrediction,
+    AiFilterPicks,
     TradeListing,
     TradeBulk,
     TradeLinks,
@@ -205,6 +216,21 @@ export default defineComponent({
         !props.item.isUnidentified
     })
 
+    // Stats of the regular "pseudo" preset of a rare item, which the AI tunes.
+    const aiStats = computed(() => {
+      if (!widget.value.aiFilterPicks ||
+          props.item.rarity !== ItemRarity.Rare ||
+          props.item.isUnidentified) return null
+      return presets.value.presets.find(preset => preset.id === 'filters.preset_pseudo')?.stats ?? null
+    })
+    const aiProvider = computed(() => getProvider(widget.value.aiProvider))
+    const pseudoPresetActive = computed(() => presets.value.active === 'filters.preset_pseudo')
+    // AiFilterPicks.vue
+    const aiPicks = ref<{ logSearch(): void, logResults(summary: TradeResultsSummary): void } | null>(null)
+    watch(doSearch, (searching) => {
+      if (searching && pseudoPresetActive.value) aiPicks.value?.logSearch()
+    })
+
     const show = computed(() => {
       return !(props.item.rarity === ItemRarity.Unique &&
         props.item.isUnidentified &&
@@ -245,6 +271,14 @@ export default defineComponent({
       tradeService,
       filtersComponent,
       showPredictedPrice,
+      aiStats,
+      pseudoPresetActive,
+      aiPicks,
+      onTradeResults (summary: TradeResultsSummary) {
+        if (pseudoPresetActive.value) aiPicks.value?.logResults(summary)
+      },
+      aiProvider,
+      aiModel: computed(() => resolveModel(aiProvider.value, widget.value.aiModels)),
       show,
       handleSearchMouseenter,
       showSupportLinks,

@@ -54,6 +54,28 @@
       v-model="activateStockFilter">{{ t(':select_stock') }}</ui-checkbox>
     <ui-checkbox class="mb-4"
       v-model="requestPricePrediction">{{ t(':show_prediction') }} <span class="bg-gray-700 px-1 rounded">www.poeprices.info</span></ui-checkbox>
+    <div class="mb-4">
+      <ui-checkbox v-model="aiFilterPicks">Let AI pick search filters for rare items</ui-checkbox>
+      <div v-if="aiFilterPicks" class="mt-1 ml-6">
+        <div class="mb-2 flex flex-wrap gap-x-4">
+          <ui-radio v-for="p of aiProviders" :key="p.id"
+            v-model="aiProviderId" :value="p.id">{{ p.label }}</ui-radio>
+        </div>
+        <div class="mb-1 flex flex-wrap gap-x-4">
+          <ui-radio v-for="m of aiProvider.models" :key="m.id"
+            v-model="aiModel" :value="m.id">{{ m.label }}</ui-radio>
+        </div>
+        <div class="mb-2 flex gap-x-2 items-baseline">
+          <div class="text-gray-500">Model ID</div>
+          <input v-model.trim="aiModel" class="rounded bg-gray-900 px-1 flex-1 font-mono" />
+        </div>
+        <div class="mb-2 italic text-gray-500">Put your API key in <span class="font-mono not-italic">ai-keys.json</span> as {{ aiProvider.keyEnvVar }} (or set that environment variable). Each rare item checked costs one API request.</div>
+        <div class="flex items-center gap-x-2">
+          <ui-checkbox v-model="aiDebugLog">Write a debug log</ui-checkbox>
+          <button class="btn" @click="openAiLogFolder">Open data folder</button>
+        </div>
+      </div>
+    </div>
     <ui-checkbox class="mb-4"
       v-model="showCursor">{{ t(':cursor_pos') }}</ui-checkbox>
     <div class="border-2 rounded border-gray-700 mb-4">
@@ -107,6 +129,8 @@ import { ItemFilters } from './filters/interfaces.js'
 import { configModelValue, configProp, findWidget } from '../settings/utils.js'
 import type { PriceCheckWidget } from '@/web/overlay/interfaces'
 import { useLeagues } from '../background/Leagues'
+import { AI_PROVIDERS, getProvider, resolveModel } from './ai/providers'
+import { openAiLogFolder } from './ai/debug-log'
 
 export default defineComponent({
   name: 'price_check.name',
@@ -117,6 +141,7 @@ export default defineComponent({
 
     const leagues = useLeagues()
     const { t } = useI18nNs('price_check')
+    const aiProvider = computed(() => getProvider(configWidget.value.aiProvider))
 
     return {
       t,
@@ -133,6 +158,30 @@ export default defineComponent({
       showCursor: configModelValue(() => configWidget.value, 'showCursor'),
       builtinBrowser: configModelValue(() => configWidget.value, 'builtinBrowser'),
       requestPricePrediction: configModelValue(() => configWidget.value, 'requestPricePrediction'),
+      aiFilterPicks: computed<boolean>({
+        get: () => configWidget.value.aiFilterPicks ?? false,
+        set: (value) => { configWidget.value.aiFilterPicks = value }
+      }),
+      aiDebugLog: computed<boolean>({
+        get: () => configWidget.value.aiDebugLog ?? true,
+        set: (value) => { configWidget.value.aiDebugLog = value }
+      }),
+      openAiLogFolder,
+      aiProviders: AI_PROVIDERS,
+      aiProvider,
+      aiProviderId: computed<string>({
+        get: () => aiProvider.value.id,
+        set: (value) => { configWidget.value.aiProvider = value }
+      }),
+      aiModel: computed<string>({
+        get: () => resolveModel(aiProvider.value, configWidget.value.aiModels),
+        set: (value) => {
+          configWidget.value.aiModels = {
+            ...configWidget.value.aiModels,
+            [aiProvider.value.id]: value
+          }
+        }
+      }),
       collapseListings: configModelValue(() => configWidget.value, 'collapseListings'),
       hotkeyQuick: computed(() => configWidget.value.hotkey
         ? `${configWidget.value.hotkeyHold} + ${configWidget.value.hotkey}`

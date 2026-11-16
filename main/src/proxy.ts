@@ -1,6 +1,7 @@
 import type { Server } from 'http'
 import { app, net, session } from 'electron'
 import type { Logger } from './RemoteLogger'
+import { AI_HOSTS, readApiKey } from './host-files/ai-keys'
 
 const PROXY_HOSTS = [
   { host: 'www.pathofexile.com', official: true },
@@ -10,6 +11,16 @@ const PROXY_HOSTS = [
   { host: 'poe.ninja', official: false },
   { host: 'www.poeprices.info', official: false },
 ]
+
+// AI provider hosts: the API key is added here (see host-files/ai-keys.ts).
+for (const host in AI_HOSTS) {
+  PROXY_HOSTS.push({ host, official: false })
+}
+const AUTH_HEADERS = ['authorization', ...Object.values(AI_HOSTS).map(h => h.authHeader)]
+
+function isLoopback (address: string | undefined) {
+  return address === '127.0.0.1' || address === '::1' || address === '::ffff:127.0.0.1'
+}
 
 export class HttpProxy {
   constructor (
@@ -29,6 +40,27 @@ export class HttpProxy {
         }
       }
 
+      const aiHost = AI_HOSTS[host]
+      if (aiHost) {
+        for (const name of AUTH_HEADERS) delete req.headers[name]
+        const apiKey = readApiKey(aiHost.keyEnvVar)
+        // Only the local overlay may use the key, even when started with --listen.
+        if (!isLoopback(req.socket.remoteAddress) || !apiKey) {
+          res.writeHead(401, { 'content-type': 'application/json' })
+          res.end(JSON.stringify({
+            type: 'error',
+            error: {
+              type: 'authentication_error',
+              message: apiKey
+                ? 'AI requests are only allowed from this computer.'
+                : `No ${aiHost.keyEnvVar} found. Add it to apt-data/ai-keys.json (Settings → Price check → Open data folder).`
+            }
+          }))
+          return
+        }
+        req.headers[aiHost.authHeader] = apiKey
+      }
+
       const proxyReq = net.request({
         url: 'https://' + req.url.slice('/proxy/'.length),
         method: req.method,
@@ -42,13 +74,22 @@ export class HttpProxy {
       proxyReq.addListener('response', (proxyRes) => {
         const resHeaders = { ...proxyRes.headers }
         // `net.request` returns an already decoded body
-        delete resHeaders['content-encoding']
+        if (resHeaders['content-encoding']) {
+          delete resHeaders['content-encoding']
+          // the upstream length is of the compressed body; let Node use chunked encoding
+          delete resHeaders['content-length']
+        }
         res.writeHead(proxyRes.statusCode, proxyRes.statusMessage, resHeaders)
         ;(proxyRes as unknown as NodeJS.ReadableStream).pipe(res)
       })
       proxyReq.addListener('error', (err) => {
+        if (res.destroyed) return // aborted below, the client already left
         logger.write(`error [cors-proxy] ${err.message} (${host})`)
         res.destroy(err)
+      })
+      // The client gave up (cancel or time limit): stop the upstream request too.
+      res.once('close', () => {
+        if (!res.writableFinished) proxyReq.abort()
       })
       req.pipe(proxyReq as unknown as NodeJS.WritableStream)
     })
