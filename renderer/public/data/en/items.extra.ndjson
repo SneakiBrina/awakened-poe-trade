@@ -248,3 +248,5 @@
 {"name":"Smuggler's Hand","refName":"Smuggler's Hand","namespace":"ITEM","icon":""}
 {"name":"Arachnid Leg","refName":"Arachnid Leg","namespace":"ITEM","icon":""}
 {"name":"Terrifying Maw","refName":"Terrifying Maw","namespace":"ITEM","icon":""}
+{"name":"Mycelium Core","refName":"Mycelium Core","namespace":"ITEM","icon":""}
+{"name":"Putrid Seed","refName":"Putrid Seed","namespace":"UNIQUE","unique":{"base":"Mycelium Core"},"icon":""}

@@ -132,9 +132,13 @@ export function parseClipboard (clipboard: string): Result<ParsedItem, string> {
     return Object.freeze(parsed)
   } catch (e) {
     console.log(e)
+    lastParseException = (e instanceof Error) ? `${e.name}: ${e.message}` : String(e)
     return err('item.parse_error')
   }
 }
+
+/** Message of the exception behind the most recent 'item.parse_error' (for the unrecognized log). */
+export let lastParseException: string | undefined
 
 function itemTextToSections (text: string) {
   const ZWSP = '\u200b' // gem icons representation in copied text
@@ -217,8 +221,10 @@ function findInDatabase (item: ParserState) {
     if (item.info.craftable) {
       item.category = item.info.craftable.category
     } else if (item.info.unique) {
+      // (bases added for new league items may have no category; such uniques
+      // are searched by name and base type only)
       item.category = ITEM_BY_REF('ITEM',
-        item.info.unique.base)![0].craftable!.category
+        item.info.unique.base)?.[0].craftable?.category
     }
   }
 }

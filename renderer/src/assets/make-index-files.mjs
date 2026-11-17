@@ -23,11 +23,35 @@ function readJoinedNdjson (lang, kind) {
   let extra = fs.existsSync(extraPath) ? fs.readFileSync(extraPath, { encoding: 'utf-8' }) : ''
   extra = extra.replace(/\r\n/g, '\n').split('\n').filter(line => line.trim()).join('\n')
   if (extra) extra += '\n'
-  return { text: extra + base, extraLength: extra.length }
+  const text = extra + base
+  const extraLength = extra.length
+
+  /**
+   * Parses the line at [start, end) of the joined text, naming the file and
+   * line number when it's not valid JSON (typos in hand-edited extra files).
+   * @param {number} start
+   * @param {number} end
+   */
+  function parseLine (start, end) {
+    try {
+      return JSON.parse(text.slice(start, end))
+    } catch (err) {
+      const inExtra = start < extraLength
+      const offset = inExtra ? 0 : extraLength
+      const lineNo = text.slice(offset, start).split('\n').length
+      const file = `${lang}/${kind}${inExtra ? '.extra' : ''}.ndjson`
+      throw new Error(`${file} line ${lineNo}: ${/** @type {Error} */ (err).message}`)
+    }
+  }
+  return { text, extraLength, parseLine }
 }
 
 export function makeIndexFiles () {
   const LANGUAGES = ['en', 'ru', 'cmn-Hant', 'ko']
+  // Written only after every file parsed, so a bad line never leaves some
+  // indexes rebuilt and others stale.
+  /** @type {Array<[string, Uint32Array]>} */
+  const pendingWrites = []
 
   for (const lang of LANGUAGES) {
     const lineStarts = {
@@ -38,7 +62,7 @@ export function makeIndexFiles () {
     }
 
     {
-      const { text: ndjson, extraLength } = readJoinedNdjson(lang, 'stats')
+      const { text: ndjson, extraLength, parseLine } = readJoinedNdjson(lang, 'stats')
       // refs / matcher texts defined by the extra file; upstream copies are not indexed
       const extraRefs = new Set()
       const extraMatchers = new Set()
@@ -47,7 +71,7 @@ export function makeIndexFiles () {
         const end = ndjson.indexOf('\n', start)
         const isExtra = start < extraLength
         /** @type {import('./data/interfaces').StatOrGroup} */
-        const statOrGroup = JSON.parse(ndjson.slice(start, end))
+        const statOrGroup = parseLine(start, end)
         const stats = ('stats' in statOrGroup) ? statOrGroup.stats : [statOrGroup]
         for (const stat of stats) {
           if (isExtra) extraRefs.add(stat.ref)
@@ -72,10 +96,10 @@ export function makeIndexFiles () {
         indexData[i * 2 + 0] = lineStarts.statsByRef[i].hash
         indexData[i * 2 + 1] = lineStarts.statsByRef[i].start
       }
-      fs.writeFileSync(
+      pendingWrites.push([
         path.join(__dirname, '../../public/data', lang, 'stats-ref.index.bin'),
         indexData
-      )
+      ])
     }
 
     {
@@ -85,10 +109,10 @@ export function makeIndexFiles () {
         indexData[i * 2 + 0] = lineStarts.matchers[i].hash
         indexData[i * 2 + 1] = lineStarts.matchers[i].start
       }
-      fs.writeFileSync(
+      pendingWrites.push([
         path.join(__dirname, '../../public/data', lang, 'stats-matcher.index.bin'),
         indexData
-      )
+      ])
     }
   }
 
@@ -98,14 +122,14 @@ export function makeIndexFiles () {
     {
       // extra file comes first, and only the first line per item is indexed,
       // so extra entries override upstream ones with the same namespace + refName
-      const { text: ndjson } = readJoinedNdjson(lang, 'items')
+      const { text: ndjson, parseLine } = readJoinedNdjson(lang, 'items')
       let start = 0
       /** @type{Map<string, typeof lineStarts[number]>} */
       const startsByName = new Map()
       while (start !== ndjson.length) {
         const end = ndjson.indexOf('\n', start)
         /** @type {import('./data/interfaces').BaseType} */
-        const item = JSON.parse(ndjson.slice(start, end))
+        const item = parseLine(start, end)
         const key = `${item.namespace}::${item.refName}`
         if (!startsByName.has(key)) {
           startsByName.set(key, {
@@ -126,10 +150,10 @@ export function makeIndexFiles () {
         indexData[i * 2 + 0] = lineStarts[i].hashName
         indexData[i * 2 + 1] = lineStarts[i].start
       }
-      fs.writeFileSync(
+      pendingWrites.push([
         path.join(__dirname, '../../public/data', lang, 'items-name.index.bin'),
         indexData
-      )
+      ])
     }
 
     {
@@ -139,11 +163,15 @@ export function makeIndexFiles () {
         indexData[i * 2 + 0] = lineStarts[i].hashRefName
         indexData[i * 2 + 1] = lineStarts[i].start
       }
-      fs.writeFileSync(
+      pendingWrites.push([
         path.join(__dirname, '../../public/data', lang, 'items-ref.index.bin'),
         indexData
-      )
+      ])
     }
+  }
+
+  for (const [file, data] of pendingWrites) {
+    fs.writeFileSync(file, data)
   }
 }
 

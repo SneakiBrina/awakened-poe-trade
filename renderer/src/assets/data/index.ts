@@ -56,15 +56,22 @@ function ndjsonFindLines<T> (ndjson: string) {
   }
 }
 
+// Appended to data URLs after a dev-mode data reload, so the browser fetches fresh files.
+let dataCacheBuster = ''
+
+function dataUrl (file: string) {
+  return `${import.meta.env.BASE_URL}data/${file}${dataCacheBuster}`
+}
+
 /**
  * Loads `<kind>.extra.ndjson` (fork additions) + `<kind>.ndjson` (upstream) as one
  * text, extra first. Must match `readJoinedNdjson` in ../make-index-files.mjs,
  * because the index files store offsets into this joined text.
  */
 async function fetchJoinedNdjson (language: string, kind: 'items' | 'stats') {
-  const base = await (await fetch(`${import.meta.env.BASE_URL}data/${language}/${kind}.ndjson`)).text()
+  const base = await (await fetch(dataUrl(`${language}/${kind}.ndjson`))).text()
   let extra = ''
-  const res = await fetch(`${import.meta.env.BASE_URL}data/${language}/${kind}.extra.ndjson`)
+  const res = await fetch(dataUrl(`${language}/${kind}.extra.ndjson`))
   // (a dev server may answer a missing file with index.html)
   if (res.ok && !(res.headers.get('content-type') ?? '').includes('text/html')) {
     extra = (await res.text()).replace(/\r\n/g, '\n').split('\n').filter(line => line.trim()).join('\n')
@@ -94,8 +101,8 @@ function itemNamesFromLines (items: Generator<BaseType>) {
 async function loadItems (language: string) {
   const { ndjson, extraLength } = await fetchJoinedNdjson(language, 'items')
   const INDEX_WIDTH = 2
-  const indexNames = new Uint32Array(await (await fetch(`${import.meta.env.BASE_URL}data/${language}/items-name.index.bin`)).arrayBuffer())
-  const indexRefNames = new Uint32Array(await (await fetch(`${import.meta.env.BASE_URL}data/${language}/items-ref.index.bin`)).arrayBuffer())
+  const indexNames = new Uint32Array(await (await fetch(dataUrl(`${language}/items-name.index.bin`))).arrayBuffer())
+  const indexRefNames = new Uint32Array(await (await fetch(dataUrl(`${language}/items-ref.index.bin`))).arrayBuffer())
 
   function commonFind (index: Uint32Array, prop: 'name' | 'refName') {
     return function (ns: BaseType['namespace'], name: string): BaseType[] | undefined {
@@ -140,8 +147,8 @@ async function loadItems (language: string) {
 async function loadStats (language: string) {
   const { ndjson, extraLength } = await fetchJoinedNdjson(language, 'stats')
   const INDEX_WIDTH = 2
-  const indexRef = new Uint32Array(await (await fetch(`${import.meta.env.BASE_URL}data/${language}/stats-ref.index.bin`)).arrayBuffer())
-  const indexMatcher = new Uint32Array(await (await fetch(`${import.meta.env.BASE_URL}data/${language}/stats-matcher.index.bin`)).arrayBuffer())
+  const indexRef = new Uint32Array(await (await fetch(dataUrl(`${language}/stats-ref.index.bin`))).arrayBuffer())
+  const indexMatcher = new Uint32Array(await (await fetch(dataUrl(`${language}/stats-matcher.index.bin`))).arrayBuffer())
 
   STAT_BY_REF_V2 = function (ref: string) {
     let start = dataBinarySearch(indexRef, Number(fnv1a(ref, { size: 32 })), 0, INDEX_WIDTH)
@@ -254,8 +261,28 @@ export async function init (lang: string) {
   DELAYED_STAT_VALIDATION.clear()
 }
 
+let loadedLang: string | undefined
+
 export async function loadForLang (lang: string) {
   CLIENT_STRINGS = (await import(/* @vite-ignore */`${import.meta.env.BASE_URL}data/${lang}/client_strings.js`)).default
   await loadItems(lang)
   await loadStats(lang)
+  loadedLang = lang
+}
+
+// Dev mode: the Vite plugin (../vite-plugin-make-indexes.ts) rebuilds the indexes
+// when a *.ndjson file changes and sends this event, so new or fixed entries apply
+// to the next price check without restarting.
+if (import.meta.hot) {
+  import.meta.hot.on('apt:data-changed', async () => {
+    if (!loadedLang) return
+    dataCacheBuster = `?v=${Date.now()}`
+    try {
+      await loadItems(loadedLang)
+      await loadStats(loadedLang)
+      console.info('[data] Reloaded items and stats after a data file change.')
+    } catch (err) {
+      console.error('[data] Reloading items and stats failed:', err)
+    }
+  })
 }

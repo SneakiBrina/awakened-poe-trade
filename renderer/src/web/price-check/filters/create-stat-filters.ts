@@ -108,6 +108,13 @@ export function createExactStatFilters (
       filter.disabled = false
     }
 
+    // viscera roll in narrow ranges like 5-6%, where the top roll is worth
+    // far more: match the exact value
+    if (item.info.refName === 'Viscera' && filter.roll) {
+      filter.roll.min = filter.roll.value
+      filter.roll.default.min = filter.roll.value
+    }
+
     if (filter.statRef === '# uses remaining') {
       filter.roll!.min = filter.roll!.value
       filter.roll!.default.min = filter.roll!.value

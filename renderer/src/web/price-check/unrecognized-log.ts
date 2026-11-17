@@ -1,6 +1,6 @@
 import { AppConfig } from '@/web/Config'
 import type { PriceCheckWidget } from '@/web/overlay/interfaces'
-import type { ParsedItem } from '@/parser'
+import { lastParseException, type ParsedItem } from '@/parser'
 
 // Records items and mod lines APT could not recognize into
 // apt-data/unrecognized.json (deduplicated by main/src/host-files/fork-log.ts),
@@ -13,6 +13,8 @@ export function logUnrecognizedItem (error: string, rawText: string) {
     kind: 'item',
     key: `item|${error}|${header.itemClass}|${header.identity}`,
     error,
+    // the code-level cause of a parse error (e.g. a data entry missing a field)
+    exception: (error === 'item.parse_error') ? lastParseException : undefined,
     itemClass: header.itemClass,
     rarity: header.rarity,
     names: header.names,
@@ -44,10 +46,12 @@ function describeHeader (rawText: string) {
   const lines = rawText.split(/\r?\n/)
   const itemClass = lines.find(l => l.startsWith('Item Class: '))?.slice('Item Class: '.length) ?? ''
   const rarity = lines.find(l => l.startsWith('Rarity: '))?.slice('Rarity: '.length) ?? ''
-  const rarityIdx = lines.findIndex(l => l.startsWith('Rarity: '))
+  // names follow the rarity line, or the item class line on items without one (viscera)
+  let headerIdx = lines.findIndex(l => l.startsWith('Rarity: '))
+  if (headerIdx < 0) headerIdx = lines.findIndex(l => l.startsWith('Item Class: '))
   const names: string[] = []
-  if (rarityIdx >= 0) {
-    for (let i = rarityIdx + 1; i < lines.length && lines[i] !== '--------'; i++) {
+  if (headerIdx >= 0) {
+    for (let i = headerIdx + 1; i < lines.length && lines[i] !== '--------'; i++) {
       if (lines[i].trim()) names.push(lines[i].trim())
     }
   }
