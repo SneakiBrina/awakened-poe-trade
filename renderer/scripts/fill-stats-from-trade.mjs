@@ -47,6 +47,14 @@ function toMatcher (text) {
   return text.replace(/[+-]#/g, '#')
 }
 
+/**
+ * Upstream matchers keep the game's zero-width space before skill names; the
+ * trade site's text doesn't. Compare without it (APT's stat lookup retries
+ * without it, so matchers added here work on the game's text).
+ * @param {string} s
+ */
+const plain = (s) => s.replaceAll('\u200B', '')
+
 const res = await fetch('https://www.pathofexile.com/api/trade/data/stats', {
   headers: { 'User-Agent': 'apt-fork-data-fill/0.1', 'Accept': 'application/json' }
 })
@@ -85,7 +93,7 @@ for (const stat of byRef.values()) {
       refsByNum.get(statNum(id)).add(stat.ref)
     }
   }
-  for (const m of stat.matchers ?? []) knownMatchers.add(m.string)
+  for (const m of stat.matchers ?? []) knownMatchers.add(plain(m.string))
 }
 
 // proposals keyed by matcher string, so one wording never goes to two stats
@@ -106,7 +114,7 @@ for (const group of tradeStats.result) {
       const refs = refsByNum.get(statNum(e.id))
       if (!refsById.has(e.id) && NEW_STAT_TYPES.has(group.id) && refs?.size === 1) {
         const ref = [...refs][0]
-        if (byRef.get(ref).matchers.some(m => m.string === matcher)) {
+        if (byRef.get(ref).matchers.some(m => plain(m.string) === matcher)) {
           if (!variantIds.has(ref)) variantIds.set(ref, new Set())
           variantIds.get(ref).add(e.id)
         }

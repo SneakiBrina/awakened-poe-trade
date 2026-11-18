@@ -9,6 +9,9 @@
 //
 //   node scripts/fill-extra-from-trade.mjs            # dry run, English
 //   node scripts/fill-extra-from-trade.mjs --write    # write en/items.extra.ndjson
+//   node scripts/fill-extra-from-trade.mjs --prune --write
+//       # also remove extra items upstream now has (run after updating
+//       # upstream data: an extra entry hides upstream's entry for that item)
 //
 // Only English is supported: the trade site's names are English, and other
 // languages need translated names.
@@ -20,6 +23,7 @@ import { fileURLToPath } from 'url'
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const DATA_DIR = path.join(__dirname, '../public/data/en')
 const WRITE = process.argv.includes('--write')
+const PRUNE = process.argv.includes('--prune')
 
 // Groups APT handles generically (maps, heist, sanctum) or doesn't support (legacy, beasts).
 const SKIP_GROUPS = new Set(['MapKey', 'MapsSpecial', 'MapsUnique', 'Heist', 'Sanctum', 'Legacy', 'Beasts', 'Misc'])
@@ -45,7 +49,7 @@ function readNdjson (file) {
 /** @param {string} name */
 async function fetchTradeData (name) {
   const res = await fetch(`https://www.pathofexile.com/api/trade/data/${name}`, {
-    headers: { 'User-Agent': 'apt-fork-data-fill/0.1', Accept: 'application/json' }
+    headers: { 'User-Agent': 'apt-fork-data-fill/0.1', 'Accept': 'application/json' }
   })
   if (!res.ok) {
     console.error(`Trade API answered ${res.status} for /data/${name}`)
@@ -62,7 +66,10 @@ const tradeItems = await fetchTradeData('items')
 
 const upstream = readNdjson(path.join(DATA_DIR, 'items.ndjson'))
 const extraPath = path.join(DATA_DIR, 'items.extra.ndjson')
-const extra = readNdjson(extraPath)
+const upstreamNames = new Set(upstream.map(i => `${i.namespace}::${i.refName}`))
+const extraBefore = readNdjson(extraPath)
+const pruned = PRUNE ? extraBefore.filter(i => upstreamNames.has(`${i.namespace}::${i.refName}`)) : []
+const extra = extraBefore.filter(i => !pruned.includes(i))
 const known = [...upstream, ...extra]
 const knownNames = new Set(known.map(i => `${i.namespace}::${i.refName}`))
 const knownTags = new Set(known.map(i => i.tradeTag).filter(Boolean))
@@ -102,9 +109,11 @@ for (const group of tradeItems.result) {
 }
 
 for (const { group, entry } of added) console.log(`${group.padEnd(32)} ${entry.namespace.padEnd(16)} ${entry.name}`)
+for (const entry of pruned) console.log(`${'(now in upstream)'.padEnd(32)} ${entry.namespace.padEnd(16)} ${entry.name}`)
 console.log(`\n${added.length} missing item(s) ${WRITE ? 'added to' : 'would be added to'} ${path.relative(process.cwd(), extraPath)}`)
+if (PRUNE) console.log(`${pruned.length} extra item(s) upstream now has ${WRITE ? 'removed' : 'would be removed'}`)
 
-if (WRITE && added.length) {
+if (WRITE && (added.length || pruned.length)) {
   const lines = [...extra, ...added.map(a => a.entry)].map(e => JSON.stringify(e))
   fs.writeFileSync(extraPath, lines.join('\n') + '\n')
 }

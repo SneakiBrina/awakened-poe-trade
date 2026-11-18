@@ -237,7 +237,20 @@ interface FindResolveParams {
   roll: number | undefined
 }
 
+// The game puts a zero-width space before skill names ("Level 30 <U+200B>Generosity
+// Support"). Most upstream matchers include it, but some, and those added from
+// the trade site (extra file), don't: a miss is retried without it.
+const ZERO_WIDTH_SPACE = String.fromCharCode(0x200B)
+
 function findAndResolveTranslation (
+  params: FindResolveParams
+): { matcher: StatMatcher, stat: Stat } | undefined {
+  return findAndResolveExact(params) ?? (params.matchStr.includes(ZERO_WIDTH_SPACE)
+    ? findAndResolveExact({ ...params, matchStr: params.matchStr.replaceAll(ZERO_WIDTH_SPACE, '') })
+    : undefined)
+}
+
+function findAndResolveExact (
   params: FindResolveParams
 ): { matcher: StatMatcher, stat: Stat } | undefined {
   const { matchStr } = params
