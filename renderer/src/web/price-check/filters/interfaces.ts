@@ -86,6 +86,18 @@ export interface ItemFilters {
   }
   areaLevel?: FilterNumeric
   sentinelCharge?: FilterNumeric
+  ultimatumReward?: {
+    // a unique reward is searched by name, other rewards by type
+    type: 'DoubleCurrency' | 'DoubleDivCards' | 'MirrorRare' | 'ExchangeUnique'
+    text: string
+    uniqueTrade?: string
+    disabled: boolean
+  }
+  ultimatumSacrifice?: {
+    text: string
+    nameTrade: string
+    disabled: boolean
+  }
   trade: {
     offline: boolean
     onlineInLeague: boolean

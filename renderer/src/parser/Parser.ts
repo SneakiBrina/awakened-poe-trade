@@ -60,6 +60,7 @@ const parsers: Array<ParserFn | { virtual: VirtualParserFn }> = [
   parseHeistBlueprint,
   parseChart,
   parseAreaLevel,
+  parseUltimatum,
   parseAtzoatlRooms,
   parseMirroredTablet,
   parseFilledCoffin,
@@ -1161,6 +1162,55 @@ function parseAreaLevel (section: string[], item: ParsedItem) {
     return 'SECTION_SKIPPED'
   }
 
+  return 'SECTION_PARSED'
+}
+
+// Inscribed Ultimatum (English text only):
+//   Challenge: Defeat waves of enemies
+//   Area Level: 78
+//   Requires Sacrifice: The Whispering Ice      (or "Stacked Deck x10", "Mirrorable, Rare Item")
+//   Reward: Firesong                            (or "Doubles sacrificed Currency", ...)
+const ULTIMATUM_CHALLENGE = 'Challenge: '
+const ULTIMATUM_SACRIFICE = 'Requires Sacrifice: '
+const ULTIMATUM_REWARD = 'Reward: '
+const ULTIMATUM_REWARD_TYPES = new Map([
+  ['Doubles sacrificed Currency', 'DoubleCurrency'],
+  ['Doubles sacrificed Divination Cards', 'DoubleDivCards'],
+  ['Item and Mirrored Copy', 'MirrorRare']
+] as const)
+
+function parseUltimatum (section: string[], item: ParsedItem) {
+  if (item.info.refName !== 'Inscribed Ultimatum') return 'PARSER_SKIPPED'
+  if (!section.some(line => line.startsWith(ULTIMATUM_REWARD))) return 'SECTION_SKIPPED'
+
+  const ultimatum: NonNullable<ParsedItem['ultimatum']> = {}
+  for (const line of section) {
+    if (line.startsWith(ULTIMATUM_CHALLENGE)) {
+      ultimatum.challenge = line.slice(ULTIMATUM_CHALLENGE.length)
+    } else if (line.startsWith(_$.AREA_LEVEL)) {
+      item.areaLevel = Number(line.slice(_$.AREA_LEVEL.length))
+    } else if (line.startsWith(ULTIMATUM_SACRIFICE)) {
+      const text = line.slice(ULTIMATUM_SACRIFICE.length)
+      const match = /^(.+?)(?: x(\d+))?$/.exec(text)!
+      const name = match[1]
+      ultimatum.sacrifice = {
+        text,
+        item: (
+          ITEM_BY_TRANSLATED('UNIQUE', name) ??
+          ITEM_BY_TRANSLATED('DIVINATION_CARD', name) ??
+          ITEM_BY_TRANSLATED('ITEM', name)
+        )?.[0],
+        count: match[2] ? Number(match[2]) : undefined
+      }
+    } else if (line.startsWith(ULTIMATUM_REWARD)) {
+      const text = line.slice(ULTIMATUM_REWARD.length)
+      const type = ULTIMATUM_REWARD_TYPES.get(text as never)
+      ultimatum.reward = (type)
+        ? { type, text }
+        : { type: 'ExchangeUnique', text, unique: ITEM_BY_TRANSLATED('UNIQUE', text)?.[0] }
+    }
+  }
+  item.ultimatum = ultimatum
   return 'SECTION_PARSED'
 }
 

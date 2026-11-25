@@ -9,6 +9,10 @@
         :filter="filters.mapTier" :name="t('item.map_tier')" />
       <filter-btn-logical v-if="filters.mapCompletionReward" readonly
         :filter="{ disabled: false }" :text="t('item.map_foil_reward', [filters.mapCompletionReward.name])" />
+      <filter-btn-logical v-if="filters.ultimatumReward"
+        :filter="filters.ultimatumReward" :text="`Reward: ${filters.ultimatumReward.text}`" />
+      <filter-btn-logical v-if="filters.ultimatumSacrifice"
+        :filter="filters.ultimatumSacrifice" :text="`Sacrifice: ${filters.ultimatumSacrifice.text}`" />
       <filter-btn-numeric v-if="filters.areaLevel"
         :filter="filters.areaLevel" :name="t('item.area_level')" />
       <filter-btn-numeric v-if="filters.sentinelCharge"

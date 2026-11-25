@@ -112,7 +112,34 @@ export function createFilters (
       baseType: item.info.name,
       baseTypeTrade: t(opts, item.info)
     }
-    if (item.info.refName === 'Chronicle of Atzoatl') {
+    if (item.ultimatum) {
+      // the value is in the reward and what it takes; the challenge and the
+      // area level barely matter
+      const { reward, sacrifice } = item.ultimatum
+      if (reward) {
+        filters.ultimatumReward = {
+          type: reward.type,
+          text: reward.text,
+          uniqueTrade: reward.unique ? t(opts, reward.unique) : undefined,
+          disabled: reward.type === 'ExchangeUnique' && !reward.unique
+        }
+      }
+      if (sacrifice?.item) {
+        filters.ultimatumSacrifice = {
+          text: sacrifice.text,
+          nameTrade: t(opts, sacrifice.item),
+          // doubled currency/cards are worth what's sacrificed; a unique
+          // reward's exact sacrifice pairing rarely has other listings
+          disabled: reward?.type === 'ExchangeUnique'
+        }
+      }
+      if (item.areaLevel) {
+        filters.areaLevel = {
+          value: item.areaLevel,
+          disabled: true
+        }
+      }
+    } else if (item.info.refName === 'Chronicle of Atzoatl') {
       filters.areaLevel = {
         value: floorToBracket(item.areaLevel!, [1, 68, 73, 75, 78, 80, 84]),
         disabled: false

@@ -199,6 +199,13 @@ interface TradeRequest {
           sentinel_durability?: FilterRange
         }
       }
+      ultimatum_filters?: {
+        filters: {
+          ultimatum_reward?: { option?: string }
+          ultimatum_input?: { option?: string }
+          ultimatum_output?: { option?: string }
+        }
+      }
       trade_filters?: {
         filters: {
           collapse?: FilterBoolean
@@ -422,6 +429,17 @@ export function createTradeRequest (filters: ItemFilters, stats: FilterOrGroup[]
     if (filters.areaLevel.max) {
       propSet(query.filters, 'map_filters.filters.area_level.max', filters.areaLevel.max)
     }
+  }
+
+  if (filters.ultimatumReward && !filters.ultimatumReward.disabled) {
+    if (filters.ultimatumReward.uniqueTrade) {
+      propSet(query.filters, 'ultimatum_filters.filters.ultimatum_output.option', filters.ultimatumReward.uniqueTrade)
+    } else {
+      propSet(query.filters, 'ultimatum_filters.filters.ultimatum_reward.option', filters.ultimatumReward.type)
+    }
+  }
+  if (filters.ultimatumSacrifice && !filters.ultimatumSacrifice.disabled) {
+    propSet(query.filters, 'ultimatum_filters.filters.ultimatum_input.option', filters.ultimatumSacrifice.nameTrade)
   }
 
   if (filters.sentinelCharge && !filters.sentinelCharge.disabled) {

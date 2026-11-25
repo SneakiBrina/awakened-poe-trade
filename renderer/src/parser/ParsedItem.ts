@@ -59,6 +59,19 @@ export interface ParsedItem {
   }
   logbookAreaMods?: ParsedModifier[][]
   chartSulphur?: number
+  ultimatum?: {
+    challenge?: string
+    sacrifice?: {
+      text: string // as written, e.g. "Mirrorable, Rare Item"
+      item?: BaseType // unique, divination card or currency
+      count?: number
+    }
+    reward?: {
+      type: 'DoubleCurrency' | 'DoubleDivCards' | 'MirrorRare' | 'ExchangeUnique'
+      text: string
+      unique?: BaseType
+    }
+  }
 
   gemLevel?: number
   vaalGem?: BaseType
