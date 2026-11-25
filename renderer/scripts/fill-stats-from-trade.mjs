@@ -69,11 +69,22 @@ const upstream = readNdjson(path.join(DATA_DIR, 'stats.ndjson'))
 const extraPath = path.join(DATA_DIR, 'stats.extra.ndjson')
 const extra = readNdjson(extraPath)
 
-// effective stats: an extra entry replaces the upstream entry with the same ref
+// effective stats: an extra entry replaces the upstream entry with the same ref.
+// Some lines are groups ({ stats: [...] }): one wording resolved to different
+// stats by item category (e.g. local vs global "+# to Armour"). Their stats
+// count as known, but are never overridden: the extra file would hide the
+// whole group's matchers, breaking that resolution.
 /** @type {Map<string, any>} */
 const byRef = new Map()
-for (const stat of upstream) byRef.set(stat.ref, stat)
-for (const stat of extra) byRef.set(stat.ref, stat)
+/** @type {Set<string>} */
+const groupedRefs = new Set()
+for (const line of [...upstream, ...extra]) {
+  if ('stats' in line) {
+    for (const stat of line.stats) { byRef.set(stat.ref, stat); groupedRefs.add(stat.ref) }
+  } else {
+    byRef.set(line.ref, line)
+  }
+}
 
 /** "explicit.stat_123" -> "stat_123", shared by a stat's explicit/implicit/... variants @param {string} id */
 const statNum = (id) => id.slice(id.indexOf('.') + 1)
@@ -149,6 +160,7 @@ for (const [matcher, p] of proposals) {
   }
   if (p.kind === 'reworded') {
     const ref = targets[0]
+    if (groupedRefs.has(ref)) { ambiguous.push(`${p.text}  ->  ${ref} (in a group)`); continue }
     const stat = overrides.get(ref) ?? structuredClone(byRef.get(ref))
     stat.matchers.push({ string: matcher })
     // variant ids APT didn't list (searching as that mod type needs them)
@@ -183,6 +195,7 @@ for (const [matcher, p] of proposals) {
 const reworded = overrides.size
 let variantCount = 0
 for (const [ref, ids] of variantIds) {
+  if (groupedRefs.has(ref)) continue
   const stat = overrides.get(ref) ?? structuredClone(byRef.get(ref))
   stat.trade ??= { ids: {} }
   let changed = false
