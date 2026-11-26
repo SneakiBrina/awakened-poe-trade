@@ -89,7 +89,7 @@ const INFLUENCE_PSEUDO_TEXT = {
 interface FilterBoolean { option?: 'true' | 'false' }
 interface FilterRange { min?: number, max?: number }
 
-interface TradeRequest {
+export interface TradeRequest {
   query: {
     status: { option: 'online' | 'securable' | 'available' | 'any' }
     name?: string | { discriminator: string, option: string }
@@ -210,7 +210,7 @@ interface TradeRequest {
         filters: {
           collapse?: FilterBoolean
           indexed?: { option?: string }
-          price?: FilterRange | { option?: string }
+          price?: FilterRange & { option?: string }
         }
       }
     }
@@ -301,6 +301,9 @@ export function createTradeRequest (filters: ItemFilters, stats: FilterOrGroup[]
   }
 
   if (
+    // grouping by price counts every listing, so the site mustn't fold a
+    // seller's listings into one
+    !filters.trade.groupByPrice &&
     filters.trade.collapseListings === 'api' &&
     (filters.trade.offline || !filters.trade.merchantOnly || filters.trade.collapseMerchant)
   ) {

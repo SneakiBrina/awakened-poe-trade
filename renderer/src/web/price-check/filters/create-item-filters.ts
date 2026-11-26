@@ -157,6 +157,15 @@ export function createFilters (
       if (item.areaLevel! < 83) {
         filters.areaLevel.max = item.areaLevel!
       }
+      if (item.itemLevel) {
+        filters.itemLevel = {
+          value: item.itemLevel,
+          disabled: false
+        }
+      }
+      // sold in quantity, but not on the bulk exchange: count the
+      // listings at each price instead of grouping by seller
+      filters.trade.groupByPrice = true
     } else if (item.itemLevel) {
       // Incubators, Wombgifts
       filters.itemLevel = {
@@ -224,6 +233,11 @@ export function createFilters (
         disabled: false
       }
     }
+
+    // regular maps sell in quantity: count listings per price
+    if (item.rarity !== ItemRarity.Unique) {
+      filters.trade.groupByPrice = true
+    }
   } else if (item.info.refName === 'Expedition Logbook') {
     filters.searchExact = {
       baseType: item.info.name,
@@ -279,6 +293,9 @@ export function createFilters (
         category: item.category,
         disabled: disabled
       }
+    }
+    if (item.category === ItemCategory.HeistContract) {
+      filters.trade.groupByPrice = true
     }
   }
 

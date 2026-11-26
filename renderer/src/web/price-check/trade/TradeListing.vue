@@ -54,7 +54,14 @@
             <tr v-else :key="result.id">
               <td class="px-2 whitespace-nowrap">
                 <span :class="{ 'line-through': result.priceCurrency === 'exalted' }">{{ result.priceAmount }} {{ result.priceCurrency }}</span>
-                <span v-if="result.listedTimes > 2" class="rounded px-1 text-gray-800 bg-gray-400 ml-1 -mr-2"><span class="font-sans">×</span> {{ result.listedTimes }}</span>
+                <span v-if="result.sellers != null" class="rounded px-1 ml-1 -mr-2 cursor-pointer"
+                  :class="countLabel(result) != null ? 'text-gray-100 bg-gray-600' : 'text-gray-800 bg-gray-400'"
+                  :title="countTitle(result)"
+                  @click="countPrice(result)"
+                  ><span class="font-sans">×</span>
+                  <template v-if="countLabel(result) != null"> {{ countLabel(result) }}</template>
+                  <template v-else> {{ result.listedTimes }}{{ result.more ? '+' : '' }}<span v-if="result.sellers !== result.listedTimes" class="font-sans text-xs"> / {{ result.sellers }} sellers</span></template></span>
+                <span v-else-if="result.listedTimes > 2" class="rounded px-1 text-gray-800 bg-gray-400 ml-1 -mr-2"><span class="font-sans">×</span> {{ result.listedTimes }}</span>
                 <span v-else-if="!result.hasFee" :class="$style.stashListing">
                   <img :class="$style.stashIcon" src="/images/stash.png">
                   <i v-if="!result.hasNote" class="fas fa-question" />
@@ -97,7 +104,7 @@
 import { defineComponent, computed, watch, PropType, inject, shallowReactive, shallowRef } from 'vue'
 import { useI18nNs } from '@/web/i18n'
 import UiErrorBox from '@/web/ui/UiErrorBox.vue'
-import { requestTradeResultList, requestResults, createTradeRequest, PricingResult, SearchResult } from './pathofexile-trade'
+import { requestTradeResultList, requestResults, createTradeRequest, PricingResult, SearchResult, TradeRequest } from './pathofexile-trade'
 import { getTradeEndpoint } from './common'
 import { AppConfig } from '@/web/Config'
 import { PriceCheckWidget } from '@/web/overlay/interfaces'
@@ -123,15 +130,55 @@ export interface TradeResultsSummary {
   error?: string
 }
 
+type PriceCount = { total: number, inexact: boolean } | 'loading' | 'error'
+
+function priceKey (result: { priceAmount: number, priceCurrency: string }) {
+  return `${result.priceAmount} ${result.priceCurrency}`
+}
+
+/** One row per price (results come sorted by price), counting listings and sellers. */
+function groupedByPrice (results: PricingResult[], totalListings: number) {
+  const out: Array<PricingResult & { listedTimes: number, sellers: number, more?: boolean }> = []
+  const sellers = new Map<string, Set<string>>()
+  for (const result of results) {
+    if (result == null) break
+    const key = `${result.priceAmount} ${result.priceCurrency}`
+    const existing = out.find(added =>
+      added.priceAmount === result.priceAmount && added.priceCurrency === result.priceCurrency)
+    if (!sellers.has(key)) sellers.set(key, new Set())
+    sellers.get(key)!.add(result.accountName)
+    if (existing) {
+      existing.listedTimes += 1
+      existing.sellers = sellers.get(key)!.size
+      if (result.isMine) existing.isMine = true
+    } else {
+      out.push({ ...result, listedTimes: 1, sellers: 1 })
+    }
+  }
+  // listings past the fetched ones are pricier or equal, so only the
+  // last price can be undercounted
+  if (out.length && results.length < totalListings) {
+    out[out.length - 1].more = true
+  }
+  return out
+}
+
 function useTradeApi (onDone: (summary: TradeResultsSummary) => void) {
   let searchId = 0
   let collapseMerchant = false
+  const groupByPrice = shallowRef(false)
   const error = shallowRef<string | null>(null)
   const searchResult = shallowRef<SearchResult | null>(null)
   const fetchResults = shallowRef<PricingResult[]>([])
+  // full listing counts per price, searched when the user clicks a row
+  const priceCounts = shallowReactive(new Map<string, PriceCount>())
+  let lastRequest: { body: TradeRequest, league: string } | null = null
 
   const groupedResults = computed(() => {
-    const out: Array<PricingResult & { listedTimes: number }> = []
+    if (groupByPrice.value) {
+      return groupedByPrice(fetchResults.value, searchResult.value?.total ?? 0)
+    }
+    const out: Array<PricingResult & { listedTimes: number, sellers?: number, more?: boolean }> = []
     for (const result of fetchResults.value) {
       if (result == null) break
       if (out.length === 0 || (result.hasFee && !collapseMerchant)) {
@@ -172,12 +219,15 @@ function useTradeApi (onDone: (summary: TradeResultsSummary) => void) {
 
       const _searchId = searchId
       const request = createTradeRequest(filters, stats)
+      priceCounts.clear()
+      lastRequest = { body: request, league: filters.trade.league }
       const _searchResult = await requestTradeResultList(request, filters.trade.league)
       if (_searchId !== searchId) {
         return
       }
       searchResult.value = _searchResult
       collapseMerchant = filters.trade.collapseMerchant
+      groupByPrice.value = Boolean(filters.trade.groupByPrice)
 
       // first two req are parallel, then sequential on demand
       {
@@ -230,7 +280,34 @@ function useTradeApi (onDone: (summary: TradeResultsSummary) => void) {
     }
   }
 
-  return { error, searchResult, groupedResults, search }
+  /** Counts every listing at one price (one extra search), like a min=max search on the site. */
+  async function countPrice (row: { priceAmount: number, priceCurrency: string }) {
+    if (!lastRequest) return
+    const key = priceKey(row)
+    const current = priceCounts.get(key)
+    if (current === 'loading' || (current && current !== 'error')) return
+
+    const _searchId = searchId
+    const body = JSON.parse(JSON.stringify(lastRequest.body)) as TradeRequest
+    body.query.filters.trade_filters ??= { filters: {} }
+    body.query.filters.trade_filters.filters.price = {
+      min: row.priceAmount,
+      max: row.priceAmount,
+      // the listed currency, not chaos equivalent, so it matches the row
+      option: row.priceCurrency
+    }
+    priceCounts.set(key, 'loading')
+    try {
+      const res = await requestTradeResultList(body, lastRequest.league)
+      if (_searchId !== searchId) return
+      priceCounts.set(key, { total: res.total, inexact: Boolean(res.inexact) })
+    } catch {
+      if (_searchId !== searchId) return
+      priceCounts.set(key, 'error')
+    }
+  }
+
+  return { error, searchResult, groupedResults, search, priceCounts, countPrice }
 }
 
 export default defineComponent({
@@ -257,7 +334,25 @@ export default defineComponent({
       slowdown.reset(item)
     }, { immediate: true })
 
-    const { error, searchResult, groupedResults, search } = useTradeApi(summary => ctx.emit('results', summary))
+    const { error, searchResult, groupedResults, search, priceCounts, countPrice } = useTradeApi(summary => ctx.emit('results', summary))
+
+    type Row = { priceAmount: number, priceCurrency: string, listedTimes: number, sellers?: number, more?: boolean }
+    /** Text for a counted price, or null when it hasn't been counted. */
+    function countLabel (row: Row): string | null {
+      const count = priceCounts.get(priceKey(row))
+      if (count == null) return null
+      if (count === 'loading') return '…'
+      if (count === 'error') return '?'
+      return `${count.total}${count.inexact ? '+' : ''}`
+    }
+    function countTitle (row: Row) {
+      const count = priceCounts.get(priceKey(row))
+      if (count === 'error') return 'Count failed (rate limit?), click to retry'
+      if (count && count !== 'loading') return `${count.total} instant-buyout listing(s) at exactly ${priceKey(row)}`
+      return `${row.listedTimes}${row.more ? '+' : ''} listing(s) from ${row.sellers} seller(s) in the fetched results` +
+        (row.more ? ' — more not fetched' : '') +
+        '\nClick to count every listing at this price (uses one search)'
+    }
 
     const showBrowser = inject<(url: string) => void>('builtin-browser')!
 
@@ -285,6 +380,9 @@ export default defineComponent({
         }
       }),
       execSearch: () => { search(props.filters, props.stats) },
+      countPrice,
+      countLabel,
+      countTitle,
       error,
       showSeller: computed(() => widget.value.showSeller),
       makeTradeLink,

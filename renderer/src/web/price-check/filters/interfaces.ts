@@ -107,6 +107,8 @@ export interface ItemFilters {
     league: string
     collapseListings: 'api' | 'app'
     collapseMerchant: boolean
+    // list each price once, with how many listings (and sellers) ask it
+    groupByPrice?: boolean
   }
 }
 
