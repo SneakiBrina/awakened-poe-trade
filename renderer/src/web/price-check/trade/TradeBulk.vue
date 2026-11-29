@@ -109,6 +109,7 @@ import { ItemFilters } from '../filters/interfaces'
 import { ParsedItem } from '@/parser'
 import { PriceCheckWidget } from '@/web/overlay/interfaces'
 import { artificialSlowdown } from './artificial-slowdown'
+import { logSearch } from '../search-log'
 import OnlineFilter from './OnlineFilter.vue'
 import TradeLinks from './TradeLinks.vue'
 
@@ -146,9 +147,29 @@ function useBulkApi () {
           xchgStable: getResultsByHave(item, filters, optimisticSearch, 'divine'),
           xchgChaos: getResultsByHave(item, filters, optimisticSearch, 'chaos')
         }
+        logSearch(item, {
+          api: 'bulk',
+          league: filters.trade.league,
+          query: createTradeRequest(filters, item, have),
+          // per currency paid; null = too few in the first page, loaded on demand
+          results: Object.fromEntries(have.map((tag, idx) => {
+            const res = optimisticSearch[idx]
+            return [tag, res && {
+              total: res.total,
+              cheapest: res.listed.slice(0, 10).map(r => ({
+                pay: r.exchangeAmount,
+                get: r.itemAmount,
+                stock: r.stock,
+                listed: r.relativeDate,
+                status: r.accountStatus
+              }))
+            }]
+          }))
+        })
       }
     } catch (err) {
       error.value = (err as Error).message
+      logSearch(item, { api: 'bulk', league: filters.trade.league, error: error.value })
     }
   }
 

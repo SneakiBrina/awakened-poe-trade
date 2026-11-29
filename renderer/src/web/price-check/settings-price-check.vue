@@ -76,6 +76,7 @@
         </div>
       </div>
     </div>
+    <ui-checkbox class="mb-2" v-model="searchLog">Log every search (searches.jsonl)</ui-checkbox>
     <div class="mb-4 flex items-center gap-x-2">
       <ui-checkbox v-model="logUnrecognized">Record unrecognized items and mods (unrecognized.json)</ui-checkbox>
       <button class="btn" @click="openAiLogFolder">Open data folder</button>
@@ -171,6 +172,10 @@ export default defineComponent({
         set: (value) => { configWidget.value.aiDebugLog = value }
       }),
       openAiLogFolder,
+      searchLog: computed<boolean>({
+        get: () => configWidget.value.searchLog ?? true,
+        set: (value) => { configWidget.value.searchLog = value }
+      }),
       logUnrecognized: computed<boolean>({
         get: () => configWidget.value.logUnrecognized ?? true,
         set: (value) => { configWidget.value.logUnrecognized = value }

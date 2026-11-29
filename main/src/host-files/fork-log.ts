@@ -6,6 +6,7 @@ import { aiDataDir, ensureKeysFile } from './ai-keys'
 
 // Local logs added by this fork, all written to apt-data:
 //   POST /fork-log/ai            -> ai-filter-picks.jsonl (append, one JSON object per line)
+//   POST /fork-log/searches      -> searches.jsonl (every price-check search, same format)
 //   POST /fork-log/unrecognized  -> unrecognized.json (deduplicated list of unknown items/mods)
 //   GET  /fork-log/open          -> opens the apt-data folder
 const MAX_JSONL_BYTES = 20_000_000
@@ -58,12 +59,14 @@ export function addForkLogRoutes (server: Server) {
 }
 
 const HANDLERS: Record<string, (record: Record<string, unknown>) => void> = {
-  '/fork-log/ai': appendAiRecord,
+  '/fork-log/ai': (record) => appendJsonl('ai-filter-picks.jsonl', record),
+  '/fork-log/searches': (record) => appendJsonl('searches.jsonl', record),
   '/fork-log/unrecognized': recordUnrecognized
 }
 
-function appendAiRecord (record: Record<string, unknown>) {
-  const file = path.join(aiDataDir(), 'ai-filter-picks.jsonl')
+/** Appends one timestamped line; past MAX_JSONL_BYTES the file becomes `*.old.jsonl` (replacing the previous one). */
+function appendJsonl (fileName: string, record: Record<string, unknown>) {
+  const file = path.join(aiDataDir(), fileName)
   if (fs.existsSync(file) && fs.statSync(file).size > MAX_JSONL_BYTES) {
     fs.renameSync(file, file.replace(/\.jsonl$/, '.old.jsonl'))
   }

@@ -123,6 +123,9 @@ const MIN_GROUPED = 10
 
 /** Summary of a finished search, emitted as `results` (used by the AI debug log). */
 export interface TradeResultsSummary {
+  league: string
+  /** The request body sent to the trade search API. */
+  query: TradeRequest
   searchId: string | null
   total: number
   inexact: boolean
@@ -263,6 +266,8 @@ function useTradeApi (onDone: (summary: TradeResultsSummary) => void) {
       await fetchMore()
       if (_searchId === searchId) {
         onDone({
+          league: filters.trade.league,
+          query: request,
           searchId: _searchResult.id,
           total: _searchResult.total,
           inexact: Boolean(_searchResult.inexact),
@@ -276,7 +281,15 @@ function useTradeApi (onDone: (summary: TradeResultsSummary) => void) {
       }
     } catch (err) {
       error.value = (err as Error).message
-      onDone({ searchId: null, total: 0, inexact: false, listings: [], error: error.value })
+      onDone({
+        league: filters.trade.league,
+        query: createTradeRequest(filters, stats),
+        searchId: null,
+        total: 0,
+        inexact: false,
+        listings: [],
+        error: error.value
+      })
     }
   }
 

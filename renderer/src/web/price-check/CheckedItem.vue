@@ -82,6 +82,7 @@ import { AppConfig } from '@/web/Config'
 import { FilterPreset } from './filters/interfaces'
 import { PriceCheckWidget } from '../overlay/interfaces'
 import { useLeagues } from '@/web/background/Leagues'
+import { logSearch } from './search-log'
 
 let _showSupportLinksCounter = 0
 
@@ -226,7 +227,7 @@ export default defineComponent({
     const aiProvider = computed(() => getProvider(widget.value.aiProvider))
     const pseudoPresetActive = computed(() => presets.value.active === 'filters.preset_pseudo')
     // AiFilterPicks.vue
-    const aiPicks = ref<{ logSearch(): void, logResults(summary: TradeResultsSummary): void } | null>(null)
+    const aiPicks = ref<{ logSearch(): void, logResults(summary: Partial<TradeResultsSummary>): void } | null>(null)
     watch(doSearch, (searching) => {
       if (searching && pseudoPresetActive.value) aiPicks.value?.logSearch()
     })
@@ -275,7 +276,14 @@ export default defineComponent({
       pseudoPresetActive,
       aiPicks,
       onTradeResults (summary: TradeResultsSummary) {
-        if (pseudoPresetActive.value) aiPicks.value?.logResults(summary)
+        if (pseudoPresetActive.value) {
+          // the AI log keeps its old shape: no query or league
+          const aiSummary: Partial<TradeResultsSummary> = { ...summary }
+          delete aiSummary.query
+          delete aiSummary.league
+          aiPicks.value?.logResults(aiSummary)
+        }
+        logSearch(props.item, { api: 'trade', preset: presets.value.active, ...summary })
       },
       aiProvider,
       aiModel: computed(() => resolveModel(aiProvider.value, widget.value.aiModels)),
