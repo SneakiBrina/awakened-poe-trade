@@ -224,3 +224,5 @@
 {"name":"Fragmented Delirium Orb","refName":"Fragmented Delirium Orb","namespace":"ITEM","tradeTag":"fragmented-delirium-orb","exchangeable":true,"icon":"https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRGVsaXJpdW0vRGVsaXJpdW1PcmJGcmFnbWVudHMiLCJzY2FsZSI6MX1d/a0b9780684/DeliriumOrbFragments.png"}
 {"name":"Enshrouded Quiver","refName":"Enshrouded Quiver","namespace":"ITEM","icon":""}
 {"name":"Hallowed Descry","refName":"Hallowed Descry","namespace":"ITEM","icon":""}
+{"name":"Originator's Exalted Orb","refName":"Originator's Exalted Orb","namespace":"ITEM","tradeTag":"originators-exalted-orb","exchangeable":true,"icon":"https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvU2VjcmV0c29mdGhlQXRsYXMvT3JpZ2luYXRvcnNFeGFsdGVkT3JiIiwic2NhbGUiOjF9XQ/49732248b0/OriginatorsExaltedOrb.png"}
+{"name":"Primordial Exalted Orb","refName":"Primordial Exalted Orb","namespace":"ITEM","tradeTag":"primordial-exalted-orb","exchangeable":true,"icon":"https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvU3Ryb25naG9sZHMvUHJpbW9yZGlhbEV4YWx0ZWRPcmIiLCJzY2FsZSI6MX1d/e885112ad7/PrimordialExaltedOrb.png"}
