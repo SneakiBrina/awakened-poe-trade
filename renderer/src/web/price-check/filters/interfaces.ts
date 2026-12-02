@@ -109,6 +109,9 @@ export interface ItemFilters {
     collapseMerchant: boolean
     // list each price once, with how many listings (and sellers) ask it
     groupByPrice?: boolean
+    // Enshrouded items: keep only listings that turn into this unique.
+    // The trade API can't filter on it, so fetched results are filtered.
+    originalUnique?: string
   }
 }
 

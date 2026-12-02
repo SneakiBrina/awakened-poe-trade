@@ -8,6 +8,9 @@
         <span class="mr-1">{{ t(':matched') }}</span>
         <span v-if="!list" class="text-gray-600">...</span>
         <span v-else>{{ list.total }}{{ list.inexact ? '+' : '' }}</span>
+        <span v-if="list && originalUnique" class="ml-2 text-gray-400"
+          :title="`The trade site can't search by original unique, so the cheapest listings are fetched and filtered`"
+          >· {{ matchedCount }} {{ originalUnique }} in cheapest {{ fetchedCount }}</span>
       </div>
       <online-filter v-if="list" :filters="filters" api="trade" />
       <div class="flex-1"></div>
@@ -130,6 +133,10 @@ export interface TradeResultsSummary {
   total: number
   inexact: boolean
   listings: Array<{ price: string, listedTimes: number, listed: string, status: string }>
+  /** Set when listings were filtered client-side to this original unique. */
+  originalUnique?: string
+  /** Listings fetched before filtering. */
+  fetched?: number
   error?: string
 }
 
@@ -140,7 +147,7 @@ function priceKey (result: { priceAmount: number, priceCurrency: string }) {
 }
 
 /** One row per price (results come sorted by price), counting listings and sellers. */
-function groupedByPrice (results: PricingResult[], totalListings: number) {
+function groupedByPrice (results: PricingResult[], hasMore: boolean) {
   const out: Array<PricingResult & { listedTimes: number, sellers: number, more?: boolean }> = []
   const sellers = new Map<string, Set<string>>()
   for (const result of results) {
@@ -160,7 +167,7 @@ function groupedByPrice (results: PricingResult[], totalListings: number) {
   }
   // listings past the fetched ones are pricier or equal, so only the
   // last price can be undercounted
-  if (out.length && results.length < totalListings) {
+  if (out.length && hasMore) {
     out[out.length - 1].more = true
   }
   return out
@@ -173,13 +180,16 @@ function useTradeApi (onDone: (summary: TradeResultsSummary) => void) {
   const error = shallowRef<string | null>(null)
   const searchResult = shallowRef<SearchResult | null>(null)
   const fetchResults = shallowRef<PricingResult[]>([])
+  // listings fetched so far, before the original-unique filter
+  const fetchedCount = shallowRef(0)
+  const originalUnique = shallowRef<string | undefined>(undefined)
   // full listing counts per price, searched when the user clicks a row
   const priceCounts = shallowReactive(new Map<string, PriceCount>())
   let lastRequest: { body: TradeRequest, league: string } | null = null
 
   const groupedResults = computed(() => {
     if (groupByPrice.value) {
-      return groupedByPrice(fetchResults.value, searchResult.value?.total ?? 0)
+      return groupedByPrice(fetchResults.value, fetchedCount.value < (searchResult.value?.total ?? 0))
     }
     const out: Array<PricingResult & { listedTimes: number, sellers?: number, more?: boolean }> = []
     for (const result of fetchResults.value) {
@@ -219,6 +229,13 @@ function useTradeApi (onDone: (summary: TradeResultsSummary) => void) {
       searchResult.value = null
       const _fetchResults: PricingResult[] = shallowReactive([])
       fetchResults.value = _fetchResults
+      fetchedCount.value = 0
+      const wanted = filters.trade.originalUnique
+      originalUnique.value = wanted
+      function addResults (results: PricingResult[]) {
+        fetchedCount.value += results.length
+        _fetchResults.push(...(wanted ? results.filter(r => r.originalUnique === wanted) : results))
+      }
 
       const _searchId = searchId
       const request = createTradeRequest(filters, stats)
@@ -236,12 +253,12 @@ function useTradeApi (onDone: (summary: TradeResultsSummary) => void) {
       {
         const r1 = (_searchResult.result.length > 0)
           ? requestResults(_searchResult.id, _searchResult.result.slice(0, 10), { accountName: AppConfig().accountName })
-              .then(results => { _fetchResults.push(...results) })
+              .then(results => { addResults(results) })
           : Promise.resolve()
         const r2 = (_searchResult.result.length > 10)
           ? requestResults(_searchResult.id, _searchResult.result.slice(10, 20), { accountName: AppConfig().accountName })
               .then(results => r1
-                .then(() => { _fetchResults.push(...results) }))
+                .then(() => { addResults(results) }))
           : Promise.resolve()
         await Promise.all([r1, r2])
       }
@@ -258,7 +275,7 @@ function useTradeApi (onDone: (summary: TradeResultsSummary) => void) {
           fetched < API_FETCH_LIMIT
         ) {
           await requestResults(_searchResult.id, _searchResult.result.slice(fetched, fetched + 10), { accountName: AppConfig().accountName })
-            .then(results => { _fetchResults.push(...results) })
+            .then(results => { addResults(results) })
           fetched += 10
           return fetchMore()
         }
@@ -276,7 +293,8 @@ function useTradeApi (onDone: (summary: TradeResultsSummary) => void) {
             listedTimes: r.listedTimes,
             listed: r.relativeDate,
             status: r.accountStatus
-          }))
+          })),
+          ...(wanted ? { originalUnique: wanted, fetched: fetchedCount.value } : {})
         })
       }
     } catch (err) {
@@ -295,7 +313,8 @@ function useTradeApi (onDone: (summary: TradeResultsSummary) => void) {
 
   /** Counts every listing at one price (one extra search), like a min=max search on the site. */
   async function countPrice (row: { priceAmount: number, priceCurrency: string }) {
-    if (!lastRequest) return
+    // a price search can't be limited to one original unique, so it would overcount
+    if (!lastRequest || originalUnique.value) return
     const key = priceKey(row)
     const current = priceCounts.get(key)
     if (current === 'loading' || (current && current !== 'error')) return
@@ -320,7 +339,7 @@ function useTradeApi (onDone: (summary: TradeResultsSummary) => void) {
     }
   }
 
-  return { error, searchResult, groupedResults, search, priceCounts, countPrice }
+  return { error, searchResult, groupedResults, search, priceCounts, countPrice, fetchedCount, originalUnique, fetchResults }
 }
 
 export default defineComponent({
@@ -347,7 +366,7 @@ export default defineComponent({
       slowdown.reset(item)
     }, { immediate: true })
 
-    const { error, searchResult, groupedResults, search, priceCounts, countPrice } = useTradeApi(summary => ctx.emit('results', summary))
+    const { error, searchResult, groupedResults, search, priceCounts, countPrice, fetchedCount, originalUnique, fetchResults } = useTradeApi(summary => ctx.emit('results', summary))
 
     type Row = { priceAmount: number, priceCurrency: string, listedTimes: number, sellers?: number, more?: boolean }
     /** Text for a counted price, or null when it hasn't been counted. */
@@ -393,6 +412,9 @@ export default defineComponent({
         }
       }),
       execSearch: () => { search(props.filters, props.stats) },
+      fetchedCount,
+      originalUnique,
+      matchedCount: computed(() => fetchResults.value.length),
       countPrice,
       countLabel,
       countTitle,

@@ -56,6 +56,11 @@ export function createFilters (
     }
   }
 
+  const originalUnique = /^Original Unique: (.+?)\r?$/m.exec(item.rawText)?.[1]
+  if (originalUnique) {
+    filters.trade.originalUnique = originalUnique
+  }
+
   if (item.category === ItemCategory.Gem) {
     return createGemFilters(item, filters, opts)
   }
